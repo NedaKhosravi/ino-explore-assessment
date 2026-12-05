@@ -3,6 +3,11 @@
 Use [AGENT.md](../AGENT.md) for project rules and
 [PROJECT_MAP.md](../PROJECT_MAP.md) for repository paths.
 
+Current documentation:
+
+- [Git workflow](git-workflow.md): branch naming, commit conventions, milestone
+  sequence, PR/merge guidelines, and the clean-clone submission checklist.
+
 Add supplementary documents as implementation progresses:
 
 - `adr/`: architecture decisions, alternatives, and consequences.

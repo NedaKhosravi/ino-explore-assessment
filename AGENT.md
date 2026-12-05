@@ -18,6 +18,32 @@ products, like and save content, search and filter, and receive live product pri
 - This scaffold defines implementation requirements; it does not claim that the
   application, seed data, tests, or tooling already exist.
 
+## Git Workflow & Commit Rules
+
+- **Branching strategy (GitHub Flow):** `main` must always remain clean,
+  buildable, type-safe, and passing all tests. Never commit half-finished work
+  directly to `main`. Create a short-lived branch for each milestone, such as
+  `chore/project-setup`, `feat/data-layer-and-mock-api`, `feat/design-system`,
+  `feat/explore-feed`, `feat/interactions-optimistic-ui`,
+  `feat/search-and-url-sync`, `feat/realtime-price-stream`,
+  `test/unit-and-integration`, or `docs/readme-and-architecture`.
+- **Conventional Commits:** Every commit message must follow
+  `<type>(<scope>): <concise imperative description>`. Allowed types are `chore`,
+  `feat`, `perf`, `fix`, `test`, and `docs`; scope is mandatory. Strictly prohibit
+  vague messages such as `wip`, `fix`, `update`, or `changes`.
+- **Pre-commit verification gate:** Before staging or committing any changes,
+  always review `git diff` (including new files and any staged diff) for compliance
+  with the source component cap of fewer than 200 physical lines, zero explicit
+  `any` types, and zero `eslint-disable` comments. Always run and pass the
+  `typecheck`, `lint`, and `test` scripts before committing. Missing scripts or
+  failed checks block committing; do not bypass the gate or claim checks passed.
+- **Atomic commits:** Keep each commit focused on a single logical change so
+  `git log --oneline` tells a clear architectural story. Include relevant tests
+  with the behavior they verify, rather than deferring all tests to the end.
+- Follow [docs/git-workflow.md](docs/git-workflow.md) for branch naming, the
+  detailed milestone commit plan, PR/merge guidelines, and the pre-submission
+  checklist. These rules also apply to documentation-only commits.
+
 ## Stack and engineering scope
 
 - TypeScript with strict mode enabled; React; Tailwind CSS.

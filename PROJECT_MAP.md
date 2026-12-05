@@ -8,6 +8,7 @@
 │       └── README.md        # Custom skills and reusable workflow index
 ├── docs/
 │   ├── README.md            # Supplementary documentation index
+│   ├── git-workflow.md      # Git workflow, milestone plan, and submission checklist
 │   ├── adr/                # Planned architecture decision records
 │   ├── features/           # Planned feature specifications
 │   └── performance/        # Planned performance notes and evidence
