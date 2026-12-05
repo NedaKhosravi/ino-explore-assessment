@@ -1,6 +1,6 @@
 # Git workflow and submission checklist
 
-[AGENT.md](../AGENT.md) defines the mandatory rules. Use
+[AGENTS.md](../AGENTS.md) defines the mandatory rules. Use
 [PROJECT_MAP.md](../PROJECT_MAP.md) for repository paths. Follow GitHub Flow:
 branch from current `main`, make focused verified commits, open a pull request,
 review and merge a complete milestone, then remove its branch.
@@ -124,7 +124,7 @@ working checkout, using only committed files and the documented prerequisites.
       documentation links, and absence of secrets, dependencies, and build artifacts.
 - [ ] Record actual commands/outcomes, candidate commit, limitations, performance
       trade-offs, and AI usage in delivery documentation. Keep the final README
-      aligned with the checklist in AGENT.md.
+      aligned with the checklist in AGENTS.md.
 - [ ] Confirm `git status --short` is empty after validation, inspect
       `git log --oneline` for a clear atomic history, and verify final `main` checks
       after merge before submitting the repository URL and candidate commit.

@@ -9,10 +9,11 @@ products, like and save content, search and filter, and receive live product pri
 
 - Consult [PROJECT_MAP.md](PROJECT_MAP.md) for all file and folder locations;
   keep it current as paths are introduced or changed. Planned paths are marked there.
-- Put feature specifications, detailed technical explanations, architecture decision
-  records (ADRs), and performance notes in [docs/](docs/README.md).
-- Before specialized tasks, check [.agent/skills/](.agent/skills/README.md) for
-  project-specific skills and reusable workflows. No custom skills exist initially.
+- Put Spec Kit feature specifications, plans, and tasks in `specs/`; keep detailed
+  technical explanations, ADRs, and performance notes in [docs/](docs/README.md).
+- Before specialized tasks, check [.agents/skills/](.agents/skills/README.md) for
+  installed skills and reusable workflows. Spec Kit skills are installed; no
+  additional custom skills exist initially.
 - Keep normative requirements here; supplementary documents explain decisions
   without duplicating or contradicting these rules.
 - This scaffold defines implementation requirements; it does not claim that the
@@ -43,6 +44,40 @@ products, like and save content, search and filter, and receive live product pri
 - Follow [docs/git-workflow.md](docs/git-workflow.md) for branch naming, the
   detailed milestone commit plan, PR/merge guidelines, and the pre-submission
   checklist. These rules also apply to documentation-only commits.
+
+## Spec-Driven Development (Spec Kit)
+
+Every major feature or milestone must complete the following preparation before
+implementation code is written, then execute the implementation step:
+
+1. **Constitution:** Establish `.specify/memory/constitution.md` once and check it
+   for each feature. Align all specs and plans with AGENTS.md: source component
+   files under 200 physical lines, zero explicit `any`, zero `eslint-disable`
+   comments, stable `data-testid` attributes, explicit `cursor-pointer` and disabled
+   `cursor-not-allowed`, keyboard/ARIA accessibility, layered architecture, and
+   isolated per-product real-time price rendering. Keep the constitution aligned
+   with this file; resolve conflicts before proceeding.
+2. **Specify (`spec.md`):** Define what and why: user flows, edge cases, scope, and
+   verifiable acceptance criteria. Avoid premature implementation details.
+3. **Plan (`plan.md`):** Define how: component boundaries, server/client/URL/local
+   state separation, TypeScript contracts, and performance/testing strategy.
+4. **Tasks (`tasks.md`):** Break the plan into small, dependency-ordered, verifiable,
+   atomic tasks with acceptance checks and suggested Conventional Commit messages.
+5. **Implement:** Execute tasks one by one, update completion status only after
+   verification, and pass `typecheck`, `lint`, and `test` before every commit.
+
+Keep this practical within the 10-hour window: use concise specs for Data Layer &
+Mock API, Explore Feed & Interactions, Search/Filter & URL Sync, and Real-Time
+Price Stream. Trivial chores need no new spec; changes to feature behavior must
+update the relevant existing artifacts before implementation.
+
+Keep shared Spec Kit artifacts under `.specify/` (templates, scripts, constitution)
+and feature artifacts under the standard root `specs/<feature-name>/` layout,
+including any CLI-generated numeric prefix. Do not duplicate specs in `docs/` or
+create a second constitution at `memory/constitution.md`. Generated agent command
+or skill entry points may use integration-specific paths outside `.specify/`.
+See [docs/spec-kit-workflow.md](docs/spec-kit-workflow.md) for exact commands,
+feature mapping, branch integration, and the spec checklist.
 
 ## Stack and engineering scope
 
