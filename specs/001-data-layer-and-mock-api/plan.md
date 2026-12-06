@@ -1,4 +1,4 @@
-﻿# Implementation Plan: 01 — Data Layer and Mock API
+# Implementation Plan: 01 — Data Layer and Mock API
 
 **Branch**: `feat/data-layer-and-mock-api` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
@@ -101,6 +101,8 @@ src/data/
 - [data-model.md](data-model.md) defines fields, validation, identity and transitions.
 - [contracts/data-services.md](contracts/data-services.md) fixes public signatures, cursor semantics, errors, lifecycle and test controls.
 - [quickstart.md](quickstart.md) defines future runnable validation and expected outcomes, explicitly separated from current implementation status.
+- Story checkpoints use standalone adapters and shared operation-control drivers. T014/T017 verify stream behavior without bundle reset; T020/T023 verify repository cancellation through its control/queue driver. Only after T024 assembly does T025 verify bundle reset preserving stream registrations, rewinding all sequences and stopping delivery until explicit connect. Bundle disposal clears every registration.
+- Failure ordinals are reserved at invocation and counted per operation/optional content ID. A failOnCall rule registered after its ordinal was reserved is inactive for the current cycle without throwing or changing pending work; reset rewinds counters and makes it eligible. T007 tests past and in-flight registration through the control driver, with full replay integration in T025.
 - Factories create inert isolated instances. Importing data starts no timers. Later client composition creates a bundle in effect setup, registers listeners and connects, then disposes in cleanup; Strict Mode creates a fresh bundle on the second setup. Never start producers in render or lazy state initializers.
 - Query consumers use keys containing normalized committed query/category, pass signals, reset page cursors and reject obsolete results through key isolation even if transport ignores cancellation. Their immutable optimistic patches roll back only the selected item's action fields. These integration changes belong to later specs/tasks.
 - Live events flow only into the future normalized Zustand price store. Accept newer timestamps atomically per product; keep other entries identical. Small price displays select their product's stable primitive/value, including repeated instances. Connection status uses separate subscriptions. Rendering tests must prove feeds/cards and unrelated prices do not render on an event.

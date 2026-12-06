@@ -73,7 +73,7 @@
 |       |-- data-model.md     # Entity validation and state transitions
 |       |-- contracts/data-services.md # Repository, stream and mock controls
 |       |-- quickstart.md     # Planned runnable validation scenarios
-|       `-- tasks.md          # Planned ordered atomic tasks
+|       `-- tasks.md          # Ordered implementation tasks and acceptance checks
 |-- src/
 |   |-- app/
 |   |   |-- layout.tsx        # Root HTML, metadata, provider composition

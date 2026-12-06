@@ -13,7 +13,8 @@ full lifecycle.
 
 The first feature's [implementation plan](../specs/001-data-layer-and-mock-api/plan.md)
 and linked research, data model, contracts, and validation guide are prepared.
-Task generation and data-layer implementation remain pending.
+The [implementation tasks](../specs/001-data-layer-and-mock-api/tasks.md) are
+prepared in dependency order; data-layer implementation remains pending.
 
 ## Initialize once
 

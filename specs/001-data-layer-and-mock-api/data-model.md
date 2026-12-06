@@ -16,7 +16,7 @@
 | Creator | `id`, `displayName`, `avatar`: strings | Nonempty display name and valid avatar reference; 8 distinct creators. |
 | Product | `id`, `title`, `brand`, `image`: strings; `price`: number; `currency`: USD; `category`: Category; `stockStatus`: StockStatus | 30 products across all five categories and all stock statuses; nonempty title/brand, valid image/money. |
 | ContentRecord (stored) | `id`, `creatorId`, `caption`, `mediaUrl`, `publishedAt`: strings; `mediaType`: MediaType; `likeCount`, `saveCount`: numbers; `isLiked`, `isSaved`: booleans; `productIds`: readonly nonempty string tuple | Exactly 36 posts; existing creator, unique existing product IDs; valid media/time/counts; varied captions and publication dates. |
-| Content (resolved) | All ContentRecord fields plus readonly `creator`: Creator | Resolved creator ID must equal `creatorId`. Linked products supplied separately in the feed's product map. |
+| Content (resolved) | `id`, `creatorId`, `caption`, `mediaUrl`, `publishedAt`: strings; `mediaType`: MediaType; `likeCount`, `saveCount`: numbers; `isLiked`, `isSaved`: booleans; `productIds`: readonly nonempty string tuple; readonly `creator`: Creator | Inherits the corresponding ContentRecord field constraints and scalar rules. Resolved creator ID must equal `creatorId`. Linked products supplied separately in the feed's product map. |
 | PriceUpdateEvent | `productId`, `timestamp`: strings; `newPrice`: number | Existing catalog product, valid timestamp and minor-unit amount; independent from seed product price. |
 
 All fields and nested collections are readonly. Seed assembly validates all relationships once. Freeze records, nested arrays, maps represented as readonly records, and result envelopes before exposure. Never expose mutable Map instances. Mutations replace only affected content records; creator/product references and unaffected content records survive. Read snapshots may intentionally retain an older immutable record when a mutation completes before that read resolves.
@@ -26,7 +26,16 @@ All fields and nested collections are readonly. Seed assembly validates all rela
 - `ExploreFeedPage`: readonly resolved content `items`, readonly product lookup `products` containing every product referenced by that page, and `nextCursor: string | null`. Empty pages contain empty items/product lookup and null cursor.
 - `LikeResult`: `contentId`, `isLiked`, `likeCount` only. `SaveResult`: `contentId`, `isSaved`, `saveCount` only. Action-specific results prevent independent-field reconciliation mistakes.
 - `DataError`: `code`, `message`, optional `operation` and `contentId`; code union `validation | not_found | cancelled | simulated_failure`. Use Error subclass plus an unknown-narrowing guard; promise rejections are not implicitly typed by TypeScript.
-- Cursor (mock internal): version 1, normalized query string, category string or null, nonnegative next offset. Validate safe integers and bounds against filtered length. Cursor is opaque to consumers and excludes page size, allowing size changes between pages. Reset invalidates outstanding work; fixed catalog semantics keep existing valid cursors usable.
+- `Cursor` (mock internal) has the exact readonly schema below. `Cursor.version` must equal 1; `Cursor.query` is the trimmed, lowercased query (empty string means no query); `Cursor.category` is the exact category identifier or null for all categories; `Cursor.offset` is a nonnegative safe integer no greater than the filtered result length. Validate decoded values from unknown input. The cursor is opaque to consumers and excludes page size, allowing size changes between pages. Reset invalidates outstanding work; fixed catalog semantics keep existing valid cursors usable.
+
+```ts
+interface Cursor {
+  readonly version: 1;
+  readonly query: string;
+  readonly category: string | null;
+  readonly offset: number;
+}
+```
 
 ## State transitions
 
