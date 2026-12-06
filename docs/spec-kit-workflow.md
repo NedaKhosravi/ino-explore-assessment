@@ -6,8 +6,10 @@ rule authority; [Git workflow](git-workflow.md) defines branches and commit gate
 Spec Kit was initialized for Codex on 2026-12-06 using uv/uvx 0.13.13 and
 Specify CLI `1.4.9.dev0` from upstream commit
 `be0c8d65066b576ddf734ea7a58db0b45c0e0b0f`. Generated infrastructure and nine
-Codex skills are present. The constitution is still the generated template;
-ratify it against AGENTS.md before planning features. No feature specs exist yet.
+Codex skills are present. The project constitution is aligned with AGENTS.md at version 1.0.0 in the
+project-setup working tree. No feature specs exist yet. Routine framework and
+tooling setup uses the no-new-spec exception below; feature work requires the
+full lifecycle.
 
 ## Initialize once
 

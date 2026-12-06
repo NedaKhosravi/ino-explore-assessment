@@ -44,11 +44,24 @@ Before staging or committing:
    review the staged diff and `git diff --cached --check`, and commit with the
    required format. Any subsequent edit requires renewed review and verification.
 
-Missing scripts block commits, including documentation-only commits. This
-repository currently contains documentation scaffolding without a package
-manifest or runnable verification scripts. Project setup must establish real
-checks before commits resume; do not add no-op scripts, skip checks, or describe
-missing checks as passing. Working-tree edits can still be prepared and reviewed.
+Missing scripts or failing checks block commits, including documentation-only commits.
+Do not add no-op scripts, skip checks, or describe missing checks as passing.
+
+## Automated pre-push build gate
+
+Husky is installed as a development dependency. `npm install` (or `npm ci`) runs
+`prepare: husky`, configuring Git to use `.husky/_`. The tracked
+`.husky/pre-push` hook runs `npm run build` before every push, and a nonzero exit
+blocks the push. The hook must use LF line endings and be executable on POSIX
+systems. Windows Git uses Husky's executable shell wrapper. When staging the
+hook for its first commit, preserve executable mode with
+`git update-index --chmod=+x .husky/pre-push` and verify mode `100755` in the
+staged diff. This setup task leaves all files unstaged as requested.
+
+The default Husky pre-commit sample is removed. The mandatory manual pre-commit
+checks above still apply. The build hook supplements those checks; it does not
+run typecheck, lint, or tests separately. Do not bypass hooks when pushing.
+This is local enforcement; GitHub branch protection remains a separate setup.
 
 ## Recommended milestone sequence
 

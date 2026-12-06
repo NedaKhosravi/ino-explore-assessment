@@ -1,50 +1,84 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Ino Social Commerce Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Layered architecture and explicit contracts
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+AGENTS.md is the normative authority. Use Next.js App Router, strict TypeScript,
+React, and Tailwind CSS. The app composes features; features consume shared UI
+and data contracts. Shared UI cannot import app or feature code; data cannot
+import React UI or routing. Swap mocks and stream adapters at composition
+boundaries. Feature internals cannot depend on other feature internals.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Small, typed, accessible components
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Source component files must contain at most 199 physical lines, including blanks
+and comments. Explicit `any` types and `eslint-disable` comments are prohibited.
+Use typed contracts and narrow unknown boundary values. Interactive elements,
+feed items, and product cards require stable `data-testid` values using entity IDs.
+Use semantic keyboard controls, visible focus, labels, meaningful ARIA, toggle
+state, media alternatives, readable contrast, and mobile touch targets. Controls
+require `cursor-pointer`; disabled controls require actual disabled behavior and
+overriding `cursor-not-allowed`. Effects must be safe under Strict Mode.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. State has one owner
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+TanStack Query owns server data, lifecycle, cached pages, and optimistic patches.
+The URL owns committed shareable search/category state; input drafts stay local.
+Zustand owns genuinely shared transient UI state and a separate normalized live
+price store. Do not duplicate Query or URL state. Query keys include committed
+criteria; debounce URL commits, reset pagination, propagate abort signals, and
+isolate late responses even when transport cancellation is ignored.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Isolated updates and deterministic lifecycle
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Price events update only the affected product entry atomically, retaining other
+references and ignoring duplicate/older timestamps under a documented policy.
+Only the smallest price display subscribes by product ID. Price events must not
+rewrite Query data or render feeds/cards. Connection subscribers stay separate.
+Use a shared stream outside product cards, bounded reconnect/backoff, explicit
+retry after exhaustion, retained fallback/last prices, and complete timer/listener
+cleanup. Justify memoization at concrete boundaries and record render/reference
+evidence. Optimistic Like/Save mutations patch only affected fields, reconcile
+authoritative responses, and roll back without erasing independent updates.
+Define and test repeated-toggle concurrency.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Verifiable delivery within scope
+
+Use deterministic mock services with resolvable references, required seed minimums,
+predictable pagination, abort support, and reproducible failures/disconnections.
+Vitest and React Testing Library must verify optimistic success/rollback,
+concurrency, debounced search/category/URL navigation and races, price isolation,
+reconnect/cleanup, and accessible ProductCard behavior as those features land.
+Use controlled promises/events and fake timers. Record actual checks, limitations,
+performance decisions, and AI assistance honestly within the 10-hour window.
+
+## Engineering Constraints
+
+Keep PROJECT_MAP.md current, feature artifacts in root `specs/`, shared Spec Kit
+infrastructure in `.specify/`, and detailed decisions/evidence in `docs/`.
+Reviewers must run without manual environment configuration. Future shopping,
+chat, profile, and dashboard features remain outside this assessment scope.
+Setup provides tooling and a landing page; feed, seed data, mutations, filters,
+and real-time features remain future work.
+
+## Development Workflow and Quality Gates
+
+Use short-lived GitHub Flow branches and scoped Conventional Commits. Never
+commit incomplete work directly to main. Before major feature implementation,
+review this constitution and prepare spec.md, plan.md, and dependency-ordered
+tasks.md. Routine setup needs no new spec under AGENTS.md. Mark tasks complete
+only after verification. Before staging/committing, review changed/new/staged
+files for source constraints and pass typecheck, lint, and tests. Missing scripts
+block commits. Husky runs the full production build before every push. Delivery
+requires a production build and truthful reporting; no gates may be bypassed.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+AGENTS.md takes precedence; resolve conflicts before implementing affected work.
+Amend this single constitution alongside changed requirements, explain material
+changes in review, and review dependent plans for alignment. Use semantic
+versioning: major for incompatible governance changes, minor for new principles,
+patch for clarifications. Review compliance for every feature and delivery.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-06
