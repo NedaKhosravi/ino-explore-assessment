@@ -22,8 +22,9 @@ it("keeps unrelated item render deltas zero and preserves untouched cache refere
   client.setQueryData<FeedData>(feedKey(defaultCriteria), { pages: [first, second], pageParams: [null, first.nextCursor] });
   render(<StrictMode><ExploreFeed repository={driver.repository} coordinator={coordinator} /></StrictMode>, { wrapper: Wrapper });
   await waitFor(() => expect(driver.reads.length).toBeGreaterThan(0));
-  // Finish Strict Mode replay's cancelled/restarted read and its second page refetch.
+  // Entry preparation retains page zero; explicitly load the second page for 36-item evidence.
   await act(async () => driver.reads.forEach(read => read.result.resolve(first)));
+  fireEvent.click(await screen.findByTestId("feed-load-more"));
   await waitFor(() => expect(driver.reads.some(read => read.request.cursor === first.nextCursor)).toBe(true));
   await act(async () => driver.reads.filter(read => read.request.cursor).forEach(read => read.result.resolve(second)));
   await waitFor(() => expect(client.isFetching()).toBe(0));

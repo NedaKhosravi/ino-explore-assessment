@@ -65,7 +65,7 @@ it("keeps new criteria isolated when an older transport ignores cancellation", a
   view.rerender(<StrictMode><ExploreFeed repository={driver.repository} coordinator={coordinator}
     criteria={{ query: "new", category: "fashion" }} /></StrictMode>);
   await waitFor(() => expect(driver.reads.some(read => read.request.query === "new")).toBe(true));
-  const current = driver.reads.find(read => read.request.query === "new")!;
+  const current = driver.reads.find(read => read.request.query === "new" && !read.request.signal?.aborted)!;
   expect(current.request).toMatchObject({ cursor: null, category: "fashion" });
   await act(async () => current.result.resolve({ ...first, items: [first.items[1]], nextCursor: null }));
   await screen.findByTestId(`content-${first.items[1].id}`);

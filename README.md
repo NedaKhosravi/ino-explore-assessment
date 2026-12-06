@@ -1,10 +1,10 @@
 # Ino Explore
 
 A Next.js App Router frontend for discovering creator content and linked products.
-Feature 01 data services and feature 02 UI are implemented: shared accessible
-primitives, 20-item initial feed, infinite/manual pagination, complete product
-cards, and optimistic Like/Save with isolated rollback. Search/URL controls and
-application live-price integration remain later milestones.
+Features 01-03 are implemented: deterministic data services, accessible primitives,
+paginated Explore/product cards, optimistic Like/Save, and debounced search with
+category filtering and URL history synchronization. Application live-price
+integration remains a later milestone.
 
 ## Setup and commands
 
@@ -35,6 +35,8 @@ npm run test -- tests/unit/ui tests/unit/explore
 npm run test -- tests/integration/explore-feed.test.tsx
 npm run test -- tests/integration/explore-interactions.test.tsx tests/integration/explore-stability.test.tsx
 npm run test -- tests/unit/data
+npm run test -- tests/unit/search tests/integration/search-and-url-sync.test.tsx
+npm run test -- tests/integration/search-navigation.test.tsx tests/integration/search-races.test.tsx tests/integration/explore-criteria.test.tsx
 ```
 
 ## Architecture and state ownership
@@ -44,14 +46,14 @@ npm run test -- tests/unit/data
 uses Tailwind v4 and shared CSS-variable tokens. The app owns adapter lifecycle;
 Explore consumes public repository contracts; shared UI imports no feature/app
 code and data imports no React/routing code. Replace the repository at composition
-without changing UI. No runtime dependencies were added for feature 02.
+without changing UI. No runtime dependencies were added for features 02-03.
 
 | State | Owner and boundary |
 | --- | --- |
 | Server results, pages, products, creators and optimistic patches | TanStack Query; one stable QueryClient per provider |
-| Committed search/category | Future URL composition; feed already accepts committed criteria and keys/reset cursors by them |
+| Committed search/category | URL q/category; initial links, reload and browser history determine criteria and Query keys |
 | Shared transient UI | Zustand when needed; no duplicate Query/URL state or new UI store in this feature |
-| Local state | Media fallback, action error feedback and focus intent |
+| Local state | Search draft, debounce/navigation metadata, media fallback, action errors and focus intent |
 | Live prices and connection | Future dedicated normalized Zustand store; currently only the data adapter exists |
 
 A session coordinator holds synchronization metadata (action locks, revisions,
@@ -88,6 +90,43 @@ that reaches the end moves focus to the terminal status. Controls have semantic
 labels, visible focus, stable entity-based test IDs, pointer/disabled cursors and
 actual disabled behavior.
 
+## Search, categories and shareable URLs
+
+Search matches case-insensitive substrings in captions, creator names and linked
+product titles, ignoring surrounding whitespace. Five categories combine with
+search at content level: one linked product may match text and another category.
+All linked products remain visible. All clears category; Clear search retains it.
+Filtered emptiness offers one-click Clear filters and focuses the search input
+using `focus({ preventScroll: true })`.
+
+The local input draft requests `router.replace` after 300 ms without edits; URL
+acceptance and feed fetching follow separately. Category/clear/history actions
+have no typing delay. URL q/category are canonical, initialized before the first
+feed request. Replacements preserve unrelated parameters and fragments and pass
+scroll:false. They replace history rather than creating an entry per edit; Back
+and Forward restore existing entries, including an entry with identical criteria.
+Every popstate restores the input draft immediately and cancels pending typing.
+Own navigation acknowledgements preserve newer edits and pending category drafts.
+Empty/invalid categories become All; owned duplicates use their first value and
+are canonicalized without looping.
+
+A criteria-entry token gates Query observation until exact-key cancellation and
+immutable trimming to page zero finish. Returning to a cached filter intentionally
+starts at its first page, preserving retained entity references and optimistic
+fields. This avoids cached continuation flashes even on rapid A to B to A navigation;
+ordinary query garbage-collection timing is not a correctness boundary. Existing
+abort/revision checks reject ignored-cancellation responses, and the session
+coordinator survives filter changes. No duplicate criteria/entity store or new
+memoized card boundary was added.
+
+[Feature 03 validation](specs/003-search-and-url-sync/quickstart.md) records timing,
+navigation, mutation and browser evidence. Production Chrome checks at 320px and
+1280px verified direct links/reload, real Back/Forward, equal-criteria history,
+rapid edits/clear, visible keyboard focus and 44px controls without horizontal
+overflow. Clear filters and category changes preserved scrollY=160; reset focus
+received preventScroll:true. No uncaught runtime exceptions occurred. The CDP
+smoke checks supplement committed Vitest/RTL fixtures; no Playwright suite is claimed.
+
 ## Mock services and reproducible failures
 
 The deterministic dataset has 36 posts, 30 products, 8 creators, five categories
@@ -99,7 +138,7 @@ controlled events and never depend on external media loading.
 Pages are ordered by publication descending then ID ascending. Opaque cursors
 bind normalized query/category; null means completion. The repository supports
 caption/creator/product search and combined categories, while their URL/UI
-integration is deferred. Prices are safe integer USD cents; timestamps are
+integration is implemented through the Search public boundary. Prices are safe integer USD cents; timestamps are
 canonical UTC ISO strings with millisecond precision. Supported media is image/video.
 
 Only composition and tests import concrete mock factories. For example:
@@ -143,7 +182,7 @@ render isolation; live formatting/lifecycle/selector tests remain outstanding.
 
 ## Verification, evidence and limitations
 
-On 2026-12-06, typecheck, lint, all **118 tests across 15 files**, and production
+On 2026-12-07, typecheck, lint, all **148 tests across 22 files**, and production
 build passed. Source checks found zero explicit any types or suppression comments;
 every source component is below 200 physical lines. The host emits an existing TLS
 environment warning during builds; the project does not configure that variable.
@@ -154,7 +193,11 @@ cleanup, evicted caches, stale reads and cancelled-read liveness. Feed tests cov
 20+16 traversal, overlap/duplicate-only/terminal pages, cursor cycles, observer/manual
 triggers, empty/error/retry, focus handoff and criteria races. Primitive/ProductCard
 checks cover fields, labels, stock, price formatting, media fallback and disabled
-behavior. Existing deterministic data/stream suites remain enabled.
+behavior. Search suites additionally cover all matching fields/categories, combined
+filters, separate debounce/URL acceptance, first-page cache revisits, late initial
+and continuation responses, pending optimistic mutations, draft/history races,
+normalization, empty/error recovery, focus and disposal. Existing deterministic
+data/stream suites remain enabled.
 
 [Explore render evidence](docs/performance/explore-reference-stability.md) records
 an affected-article delta of 8 under Strict Mode and zero for all 35 unrelated
@@ -172,9 +215,9 @@ there were zero uncaught runtime exceptions. Temporary CDP boundary injections
 exercised browser failures; the committed Vitest/RTL fixtures provide reproducible
 coverage. No Playwright suite, screen-reader audit or clean-clone validation was run.
 
-URL debounce/back/forward, application live prices, durable persistence,
+Application live prices, durable persistence,
 authentication, checkout, profiles and future shopping features are not implemented.
-Keep those requirements in their later milestones. No coverage percentage or
+Keep those requirements in their later milestones; feature 03 search requirements are complete. No coverage percentage or
 independent human review is claimed. Husky's pre-push build and the manual
 pre-commit gates apply; see [Git workflow](docs/git-workflow.md).
 

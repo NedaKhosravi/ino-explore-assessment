@@ -9,6 +9,14 @@ import { createInteractionCoordinator } from "@/features/explore";
 import { pages, scriptedRepository } from "../helpers/explore-driver";
 import { act, waitFor } from "@testing-library/react";
 import { vi } from "vitest";
+import { createNavigationDriver } from "../helpers/navigation-driver";
+
+const navigation = createNavigationDriver();
+vi.mock("next/navigation", () => ({
+  useRouter: () => navigation.useRouter(),
+  useSearchParams: () => navigation.useSearchParams(),
+  usePathname: () => navigation.usePathname(),
+}));
 
 function CacheProbe() {
   const client = useQueryClient();

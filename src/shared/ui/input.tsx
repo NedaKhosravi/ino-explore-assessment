@@ -1,9 +1,10 @@
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, Ref } from "react";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   id: string;
   label: string;
   "data-testid": string;
+  ref?: Ref<HTMLInputElement>;
 }
 
 export function Input({ id, label, className = "", ...props }: InputProps) {

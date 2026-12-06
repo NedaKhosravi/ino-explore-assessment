@@ -1,36 +1,18 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { ExploreCriteria, ExploreDependencies } from "./types";
 import { defaultCriteria } from "./types";
-import { feedKey } from "./types";
-import { useExploreFeed } from "./use-explore-feed";
-import { FeedList } from "./feed-list";
-import { FeedContinuation, FeedError, FeedLoading } from "./feed-status";
-import { useLoadMore } from "./use-load-more";
-import { useFeedFocus } from "./use-feed-focus";
+import { ExploreFeedResults } from "./explore-feed-results";
+import { useFeedCriteria } from "./use-feed-criteria";
+import { FeedLoading } from "./feed-status";
 
-export function ExploreFeed({ repository, coordinator, criteria = defaultCriteria }: ExploreDependencies & { criteria?: ExploreCriteria }) {
-  const { query, rows, cancelled, cursorError } = useExploreFeed({ repository, coordinator }, criteria);
-  const { sentinel, load } = useLoadMore(query, JSON.stringify(feedKey(criteria)), cursorError);
-  const { feed: feedRef, end: endRef, remember } = useFeedFocus({
-    fetching: query.isFetching, successful: query.isSuccess && !cursorError, hasNext: query.hasNextPage,
-  });
-  return <section aria-label="Explore content" data-testid="explore-feed" tabIndex={-1}
-    ref={feedRef}
-    className="outline-focus focus-visible:outline-2 focus-visible:outline-offset-4">
-    {query.isPending || (!query.data && cancelled) ? <FeedLoading /> : !query.data ? <FeedError onRetry={event => {
-      remember("retry", event.currentTarget); void query.refetch();
-    }} />
-      : rows.length ? <FeedList rows={rows} repository={repository} coordinator={coordinator} />
-        : <p role="status" data-testid="feed-empty">No discoveries yet. Try again later.</p>}
-    {query.data && rows.length > 0 && <>
-      <div ref={sentinel} data-testid="explore-sentinel" aria-hidden="true" />
-      <FeedContinuation hasNext={query.hasNextPage} fetching={query.isFetching} error={(query.isError && !cancelled) || cursorError}
-        endRef={endRef} onMore={event => { remember("more", event.currentTarget); void load(); }}
-        onRetry={event => {
-          remember("retry", event.currentTarget);
-          if (cursorError) void query.refetch(); else void load(true);
-        }} />
-    </>}
-  </section>;
+export function ExploreFeed({ criteria = defaultCriteria, ...props }: ExploreDependencies & {
+  criteria?: ExploreCriteria; emptyState?: ReactNode;
+}) {
+  const ready = useFeedCriteria(criteria);
+  return <div className="min-h-96">
+    {ready ? <ExploreFeedResults {...props} criteria={criteria} />
+      : <section aria-label="Explore content" data-testid="explore-feed"><FeedLoading /></section>}
+  </div>;
 }

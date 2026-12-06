@@ -76,15 +76,24 @@
 |   |   |-- contracts/data-services.md # Repository, stream and mock controls
 |   |   |-- quickstart.md     # Runnable service validation scenarios
 |   |   `-- tasks.md          # Ordered implementation tasks and acceptance checks
-|   `-- 002-explore-feed-and-ui/
-|       |-- spec.md           # Primitives, feed, product cards, optimistic actions
+|   |-- 002-explore-feed-and-ui/
+|   |   |-- spec.md           # Primitives, feed, product cards, optimistic actions
+|   |   |-- checklists/requirements.md # Reviewed specification quality
+|   |   |-- plan.md           # Component boundaries, cache transactions, gates
+|   |   |-- research.md       # Official guidance and repository-based decisions
+|   |   |-- data-model.md     # State ownership and interaction transitions
+|   |   |-- contracts/ui-and-cache.md # Public UI, test identity and cache contracts
+|   |   |-- quickstart.md     # Feature validation and recorded outcomes
+|   |   `-- tasks.md          # Story-ordered implementation tasks and gates
+|   `-- 003-search-and-url-sync/
+|       |-- spec.md           # Debounced search, categories, stale results and URL sync
 |       |-- checklists/requirements.md # Reviewed specification quality
-|       |-- plan.md           # Component boundaries, cache transactions, gates
-|       |-- research.md       # Official guidance and repository-based decisions
-|       |-- data-model.md     # State ownership and interaction transitions
-|       |-- contracts/ui-and-cache.md # Public UI, test identity and cache contracts
-|       |-- quickstart.md     # Feature validation and recorded outcomes
-|       `-- tasks.md          # Story-ordered implementation tasks and gates
+|       |-- plan.md           # URL/draft boundaries, cache preparation and verification
+|       |-- research.md       # Installed guides, alternatives and race decisions
+|       |-- data-model.md     # Criteria validation, ownership and lifecycle transitions
+|       |-- contracts/search-and-feed.md # Public search, empty slot and test identities
+|       |-- quickstart.md     # Validation scenarios and implementation evidence
+|       `-- tasks.md          # Story-ordered search implementation and acceptance gates
 |-- src/
 |   |-- app/
 |   |   |-- layout.tsx        # Root HTML, metadata, provider composition
@@ -96,7 +105,8 @@
 |   |   |-- explore/
 |   |   |   |-- index.ts      # Public feed, criteria/dependency types and coordinator
 |   |   |   |-- types.ts      # Criteria, cache, action and dependency contracts
-|   |   |   |-- explore-feed.tsx # Feed composition and focus targets
+|   |   |   |-- explore-feed.tsx # Criteria preparation gate and empty-state slot
+|   |   |   |-- explore-feed-results.tsx # Query/results consumer and focus targets
 |   |   |   |-- feed-list.tsx # Ordered list and stable item dependencies
 |   |   |   |-- feed-item.tsx # Memoized creator/content/product boundary
 |   |   |   |-- content-media.tsx # Lazy image/video and failure alternatives
@@ -108,10 +118,18 @@
 |   |   |   |-- action-transaction.ts # Cancel/capture/patch/reconcile/rollback
 |   |   |   |-- interaction-coordinator.ts # Locks, revisions and abortable waiters
 |   |   |   |-- use-explore-feed.ts # Infinite pages, races and read resumption
+|   |   |   |-- use-feed-criteria.ts # Exact-key first-page preparation gate
 |   |   |   |-- use-load-more.ts # Observer/manual cursor request guard
 |   |   |   |-- use-feed-focus.ts # Successful retry and end focus handoff
 |   |   |   `-- use-content-action.ts # Query mutation and per-action busy state
-|   |   `-- search/.gitkeep   # Reserved search, category, URL handling
+|   |   `-- search/
+|   |       |-- index.ts      # Public search controls, empty state and hook
+|   |       |-- types.ts      # Typed criteria and controlled props
+|   |       |-- search-params.ts # URL parsing, normalization and serialization
+|   |       |-- use-search-criteria.ts # Next URL/navigation integration
+|   |       |-- use-search-draft.ts # Draft debounce and generation cleanup
+|   |       |-- search-controls.tsx # Labeled Input, clear and category select
+|   |       `-- search-empty-state.tsx # Filtered-empty reset presentation
 |   |-- shared/ui/
 |   |   |-- index.ts          # Public primitive exports
 |   |   |-- tokens.css        # Semantic colors, type, spacing and radius
@@ -149,11 +167,20 @@
     |   |-- data-services.test.ts # Contract substitution tests
     |   |-- data-lifecycle.test.ts # Reset/dispose lifecycle tests
     |   |-- explore-feed.test.tsx # Pagination/recovery/criteria/focus tests
+    |   |-- explore-criteria.test.tsx # Cached revisits, preparation and mutation races
     |   |-- explore-interactions.test.tsx # Optimistic action/concurrency/race tests
-    |   `-- explore-stability.test.tsx # Strict Mode render/reference evidence
+    |   |-- explore-stability.test.tsx # Strict Mode render/reference evidence
+    |   |-- search-and-url-sync.test.tsx # Search/category/URL integration
+    |   |-- search-navigation.test.tsx # Delayed acknowledgements, history and cleanup
+    |   `-- search-races.test.tsx # Ignored cancellation and stale initial/page responses
     |-- helpers/data-contract-suite.ts # Reusable interface assertions
     |-- helpers/explore-driver.tsx # Controlled repositories, promises and Query setup
     |-- helpers/intersection-observer.ts # Controlled observer fixture
+    |-- helpers/navigation-driver.tsx # Delayed Next navigation harness
+    |-- unit/search/          # Search unit suites
+    |   |-- search-params.test.ts # Parsing, normalization and URL preservation
+    |   |-- search-controls.test.tsx # Accessibility, IDs and disabled behavior
+    |   `-- search-draft.test.tsx # Debounce, reset and cleanup timing
     |-- unit/ui/
     |   |-- primitives.test.tsx # Labels, focus, disabled controls and status semantics
     |   `-- media.test.tsx    # Lazy images, alternatives and error reset
