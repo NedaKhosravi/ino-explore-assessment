@@ -87,7 +87,12 @@
 |   |   `-- tasks.md          # Story-ordered implementation tasks and gates
 |   `-- 003-search-and-url-sync/
 |       |-- spec.md           # Debounced search, categories, stale results and URL sync
-|       `-- checklists/requirements.md # Reviewed specification quality
+|       |-- checklists/requirements.md # Reviewed specification quality
+|       |-- plan.md           # URL/draft boundaries, cache preparation and verification
+|       |-- research.md       # Installed guides, alternatives and race decisions
+|       |-- data-model.md     # Criteria validation, ownership and lifecycle transitions
+|       |-- contracts/search-and-feed.md # Public search, empty slot and test identities
+|       `-- quickstart.md     # Planned scenarios and actual baseline outcomes
 |-- src/
 |   |-- app/
 |   |   |-- layout.tsx        # Root HTML, metadata, provider composition
@@ -100,6 +105,7 @@
 |   |   |   |-- index.ts      # Public feed, criteria/dependency types and coordinator
 |   |   |   |-- types.ts      # Criteria, cache, action and dependency contracts
 |   |   |   |-- explore-feed.tsx # Feed composition and focus targets
+|   |   |   |-- explore-feed-results.tsx # Planned extracted query/results consumer
 |   |   |   |-- feed-list.tsx # Ordered list and stable item dependencies
 |   |   |   |-- feed-item.tsx # Memoized creator/content/product boundary
 |   |   |   |-- content-media.tsx # Lazy image/video and failure alternatives
@@ -111,10 +117,19 @@
 |   |   |   |-- action-transaction.ts # Cancel/capture/patch/reconcile/rollback
 |   |   |   |-- interaction-coordinator.ts # Locks, revisions and abortable waiters
 |   |   |   |-- use-explore-feed.ts # Infinite pages, races and read resumption
+|   |   |   |-- use-feed-criteria.ts # Planned exact-key first-page preparation gate
 |   |   |   |-- use-load-more.ts # Observer/manual cursor request guard
 |   |   |   |-- use-feed-focus.ts # Successful retry and end focus handoff
 |   |   |   `-- use-content-action.ts # Query mutation and per-action busy state
-|   |   `-- search/.gitkeep   # Reserved search, category, URL handling
+|   |   `-- search/
+|   |       |-- .gitkeep      # Current reserved search directory
+|   |       |-- index.ts      # Planned public search controls, empty state and hook
+|   |       |-- types.ts      # Planned typed criteria and controlled props
+|   |       |-- search-params.ts # Planned URL parsing, normalization and serialization
+|   |       |-- use-search-criteria.ts # Planned Next URL/navigation integration
+|   |       |-- use-search-draft.ts # Planned draft debounce and generation cleanup
+|   |       |-- search-controls.tsx # Planned labeled Input, clear and category select
+|   |       `-- search-empty-state.tsx # Planned filtered-empty reset presentation
 |   |-- shared/ui/
 |   |   |-- index.ts          # Public primitive exports
 |   |   |-- tokens.css        # Semantic colors, type, spacing and radius
@@ -153,10 +168,17 @@
     |   |-- data-lifecycle.test.ts # Reset/dispose lifecycle tests
     |   |-- explore-feed.test.tsx # Pagination/recovery/criteria/focus tests
     |   |-- explore-interactions.test.tsx # Optimistic action/concurrency/race tests
-    |   `-- explore-stability.test.tsx # Strict Mode render/reference evidence
+    |   |-- explore-stability.test.tsx # Strict Mode render/reference evidence
+    |   |-- search-and-url-sync.test.tsx # Planned search/category/URL integration
+    |   `-- search-races.test.tsx # Planned stale response and navigation races
     |-- helpers/data-contract-suite.ts # Reusable interface assertions
     |-- helpers/explore-driver.tsx # Controlled repositories, promises and Query setup
     |-- helpers/intersection-observer.ts # Controlled observer fixture
+    |-- helpers/navigation-driver.tsx # Planned delayed Next navigation harness
+    |-- unit/search/          # Planned search unit suites
+    |   |-- search-params.test.ts # Planned parsing, normalization and URL preservation
+    |   |-- search-controls.test.tsx # Planned accessibility, IDs and disabled behavior
+    |   `-- search-draft.test.tsx # Planned debounce, reset and cleanup timing
     |-- unit/ui/
     |   |-- primitives.test.tsx # Labels, focus, disabled controls and status semantics
     |   `-- media.test.tsx    # Lazy images, alternatives and error reset
