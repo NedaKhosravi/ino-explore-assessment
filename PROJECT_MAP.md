@@ -64,7 +64,8 @@
 |   |-- adr/                  # Planned architecture decision records
 |   |-- features/             # Planned supplementary feature explanations
 |   `-- performance/
-|       `-- data-reference-stability.md # Verified domain-reference evidence
+|       |-- data-reference-stability.md # Verified domain-reference evidence
+|       `-- explore-reference-stability.md # Planned feature 02 render evidence
 |-- specs/                    # Canonical feature artifacts
 |   |-- 001-data-layer-and-mock-api/
 |   |   |-- spec.md           # Data contracts, seeds, mock API, stream adapter
@@ -77,17 +78,24 @@
 |   |   `-- tasks.md          # Ordered implementation tasks and acceptance checks
 |   `-- 002-explore-feed-and-ui/
 |       |-- spec.md           # Primitives, feed, product cards, optimistic actions
-|       `-- checklists/requirements.md # Reviewed specification quality
+|       |-- checklists/requirements.md # Reviewed specification quality
+|       |-- plan.md           # Component boundaries, cache transactions, gates
+|       |-- research.md       # Official guidance and repository-based decisions
+|       |-- data-model.md     # State ownership and interaction transitions
+|       |-- contracts/ui-and-cache.md # Public UI, test identity and cache contracts
+|       `-- quickstart.md     # Planned feature validation and expected outcomes
 |-- src/
 |   |-- app/
 |   |   |-- layout.tsx        # Root HTML, metadata, provider composition
 |   |   |-- page.tsx          # Explore foundation landing page
 |   |   |-- providers.tsx     # Stable client QueryClientProvider
+|   |   |-- explore-client.tsx # Planned effect-owned repository composition
 |   |   `-- globals.css       # Tailwind import and base styles
 |   |-- features/
 |   |   |-- explore/.gitkeep  # Reserved feed, interactions, price integration
+|   |   |                     # Planned files listed in feature 02 plan.md
 |   |   `-- search/.gitkeep   # Reserved search, category, URL handling
-|   |-- shared/ui/.gitkeep    # Reserved tokens and UI primitives
+|   |-- shared/ui/.gitkeep    # Planned tokens.css, primitives/media and index.ts
 |   `-- data/
 |       |-- index.ts          # Public type exports
 |       |-- types.ts          # Domain entities and scalar conventions
@@ -114,8 +122,15 @@
     |-- integration/
     |   |-- app.test.tsx      # Landing page and Query client lifecycle
     |   |-- data-services.test.ts # Contract substitution tests
-    |   `-- data-lifecycle.test.ts # Reset/dispose lifecycle tests
+    |   |-- data-lifecycle.test.ts # Reset/dispose lifecycle tests
+    |   |-- explore-feed.test.tsx # Planned pagination/recovery tests
+    |   |-- explore-interactions.test.tsx # Planned optimistic action/race tests
+    |   `-- explore-stability.test.tsx # Planned render/reference evidence
     |-- helpers/data-contract-suite.ts # Reusable interface assertions
+    |-- helpers/explore-driver.tsx # Planned injected repositories and render probes
+    |-- helpers/intersection-observer.ts # Planned controlled observer fixture
+    |-- unit/ui/              # Planned primitive and media tests (feature 02)
+    |-- unit/explore/         # Planned ProductCard, cache and coordinator tests
     |-- unit/data/            # Data unit suites
     |   |-- seed.test.ts
     |   |-- explore-repository.test.ts
