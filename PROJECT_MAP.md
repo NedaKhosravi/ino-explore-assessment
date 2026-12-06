@@ -76,15 +76,18 @@
 |   |   |-- contracts/data-services.md # Repository, stream and mock controls
 |   |   |-- quickstart.md     # Runnable service validation scenarios
 |   |   `-- tasks.md          # Ordered implementation tasks and acceptance checks
-|   `-- 002-explore-feed-and-ui/
-|       |-- spec.md           # Primitives, feed, product cards, optimistic actions
-|       |-- checklists/requirements.md # Reviewed specification quality
-|       |-- plan.md           # Component boundaries, cache transactions, gates
-|       |-- research.md       # Official guidance and repository-based decisions
-|       |-- data-model.md     # State ownership and interaction transitions
-|       |-- contracts/ui-and-cache.md # Public UI, test identity and cache contracts
-|       |-- quickstart.md     # Feature validation and recorded outcomes
-|       `-- tasks.md          # Story-ordered implementation tasks and gates
+|   |-- 002-explore-feed-and-ui/
+|   |   |-- spec.md           # Primitives, feed, product cards, optimistic actions
+|   |   |-- checklists/requirements.md # Reviewed specification quality
+|   |   |-- plan.md           # Component boundaries, cache transactions, gates
+|   |   |-- research.md       # Official guidance and repository-based decisions
+|   |   |-- data-model.md     # State ownership and interaction transitions
+|   |   |-- contracts/ui-and-cache.md # Public UI, test identity and cache contracts
+|   |   |-- quickstart.md     # Feature validation and recorded outcomes
+|   |   `-- tasks.md          # Story-ordered implementation tasks and gates
+|   `-- 003-search-and-url-sync/
+|       |-- spec.md           # Debounced search, categories, stale results and URL sync
+|       `-- checklists/requirements.md # Reviewed specification quality
 |-- src/
 |   |-- app/
 |   |   |-- layout.tsx        # Root HTML, metadata, provider composition
