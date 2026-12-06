@@ -10,7 +10,8 @@ Reuse public [domain types](../../src/data/types.ts) and [repository contracts](
 | Creator | id, displayName, avatar | Shared by content |
 | Product | id, title, brand, image, nonnegative integer price in minor units, USD currency, known category, in_stock/low_stock/out_of_stock | Linked to multiple content items |
 | ExploreFeedPage | readonly items, products keyed by id, opaque nextCursor or null | All referenced products resolve through returned maps |
-| LikeResult / SaveResult | Matching contentId and selected authoritative flag/count | Patches only the selected action |
+| LikeResult | Matching contentId, isLiked, nonnegative integer likeCount | Patches only Like |
+| SaveResult | Matching contentId, isSaved, nonnegative integer saveCount | Patches only Save |
 
 Currency formatting divides minor units by 100 and uses en-US USD with two decimals, plus explicit USD text. Preserve zero prices/counts. Product ID remains visible. Do not copy/mutate domain objects in presentation or reinterpret dates as local unspecified timestamps.
 

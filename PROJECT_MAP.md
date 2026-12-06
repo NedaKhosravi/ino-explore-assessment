@@ -83,7 +83,8 @@
 |       |-- research.md       # Official guidance and repository-based decisions
 |       |-- data-model.md     # State ownership and interaction transitions
 |       |-- contracts/ui-and-cache.md # Public UI, test identity and cache contracts
-|       `-- quickstart.md     # Planned feature validation and expected outcomes
+|       |-- quickstart.md     # Planned feature validation and expected outcomes
+|       `-- tasks.md          # Story-ordered implementation tasks and gates
 |-- src/
 |   |-- app/
 |   |   |-- layout.tsx        # Root HTML, metadata, provider composition
