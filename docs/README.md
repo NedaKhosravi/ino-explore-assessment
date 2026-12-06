@@ -12,6 +12,8 @@ Current documentation:
 
 - [Data reference stability](performance/data-reference-stability.md): measured
   domain-reference assertions, performance decisions and remaining render evidence.
+- [Explore reference stability](performance/explore-reference-stability.md): measured
+  interaction rendering, unchanged cache references, race protection and browser checks.
 
 Supplementary documentation areas:
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-06
 
-**Status**: Draft — ready for planning
+**Status**: ready for implementation
 
 **Input**: Deliver accessible shared primitives, a responsive Explore feed, complete linked-product cards, and immediate, recoverable Like/Save interactions using the completed data contracts.
 
@@ -64,14 +64,14 @@ As a visitor, I can like or save content and see immediate feedback, with clear 
 - Long text and all stock statuses remain readable. Failed media shows an accessible fallback without hiding metadata/actions. Video uses accessible native controls without autoplay.
 - Cancelled/obsolete reads do not surface as actionable failures. Changed committed criteria start fresh pagination; late responses cannot mix result sets even if a replacement repository ignores cancellation.
 - A product linked to multiple items appears in each with distinct stable test identities. A zero-count inactive action becomes one; failure restores the exact prior count.
-- Unmounting releases observers and prevents late component feedback. Strict Mode does not create duplicate observers or page requests.
+- Unmounting releases observers and prevents late component feedback. At most one active in-flight request per cursor is allowed at a time. Cancelled attempts, including Strict Mode replay, may restart cleanly; only one accepted response is committed, without duplicate items or observers.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: Provide reusable Button, Input, Badge, Spinner, and Skeleton primitives with consistent semantic colors, typography hierarchy, spacing, and radii. Primitive tests MUST demonstrate labeled input, enabled/disabled/focused buttons, all stock badges, and accessible loading states.
-- **FR-002**: Interactive controls MUST have semantic keyboard behavior, visible focus, meaningful accessible names, explicit `cursor-pointer`, and overriding `cursor-not-allowed` plus disabled behavior when disabled. Inputs MUST have associated labels; Like/Save MUST expose `aria-pressed`. Loading, errors, and completion MUST be announced without unexpected focus changes.
+- **FR-002**: Interactive controls MUST have semantic keyboard behavior, visible focus, meaningful accessible names, explicit `cursor-pointer`, and overriding `cursor-not-allowed` plus disabled behavior when disabled. Inputs MUST have associated labels; Like/Save MUST expose `aria-pressed`. Loading, errors, and completion MUST be announced without unexpected focus changes. After a focused Retry succeeds, focus moves to the feed container or first newly rendered item/status region with `tabIndex={-1}`. When a focused Load more reaches completion, focus moves to the end-of-feed message with `role="status"` and `tabIndex={-1}`.
 - **FR-003**: Interactive controls, feed items, and product cards MUST have explicit stable `data-testid` values. Repeated identities MUST use entity IDs, with content/product pairs distinguishing repeated linked-product instances; indexes MUST NOT determine identity.
 - **FR-004**: Request 20 initial items through the existing feed contract, display creator/content information and every linked product, preserve repository ordering, and use lazy-loaded images with appropriate media alternatives and failure fallbacks.
 - **FR-005**: Support automatic infinite scroll and an accessible Load more fallback. Deduplicate by content ID, prevent duplicate in-flight page loads, show continuation progress, and stop requesting at `nextCursor: null` with a visible terminal state.

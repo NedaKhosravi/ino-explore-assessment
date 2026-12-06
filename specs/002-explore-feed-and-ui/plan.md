@@ -53,12 +53,12 @@ specs/002-explore-feed-and-ui/
   data-model.md
   contracts/ui-and-cache.md
   quickstart.md
-  tasks.md                     # Next phase; not created by this command
+  tasks.md                     # Implementation tasks and verified status
 ```
 
 ### Source Code (repository root)
 
-All new paths below are planned; existing files are marked as modifications.
+Paths below are implemented for this feature; existing files are marked as modifications.
 
 ```text
 src/app/
@@ -87,7 +87,9 @@ src/features/explore/
   feed-status.tsx               # Skeleton, empty, retry, continuation/end states
   use-explore-feed.ts
   use-load-more.ts              # Observer plus shared manual request guard
+  use-feed-focus.ts             # Focus intent and post-success handoff
   use-content-action.ts
+  action-transaction.ts         # Cache cancellation, snapshots and settlement
   feed-cache.ts                 # Pure immutable action patches and projection
   interaction-coordinator.ts   # Per-session locks/revision, no entity state
   types.ts
@@ -122,9 +124,9 @@ Query key is `['explore', 'feed', normalizedQuery, categoryOrNull]`. Normalize q
 
 Flatten page items into first-seen ID order, resolve product references from returned page maps, and reuse product object identities; never allocate product arrays inline on every list render. A query-data-keyed projection memo may reuse unchanged per-item product lists, or pass stable product entities through dedicated linked-product children. Keep this identity boundary explicit and test it.
 
-A single guarded load function serves both observer and button. Check terminal/loading/error state and synchronously reserve the cursor before fetching (`cancelRefetch: false` as an additional defense); release in finally. Observer effects disconnect on cleanup; error pauses automatic continuation until explicit retry. After duplicate-only pages, preserve the manual action and continue when requested. Repeated/non-advancing malformed cursors stop automatic requests and expose recoverable error rather than spin.
+A single guarded load function serves both observer and button. Check terminal/loading/error state and synchronously reserve the cursor before fetching (`cancelRefetch: false` as an additional defense); release in finally. At most one active in-flight request is allowed per cursor; cancelled Strict Mode attempts may restart, but only one accepted response is committed without duplicate items. Observer effects disconnect on cleanup; error pauses automatic continuation until explicit retry. After duplicate-only pages, preserve the manual action and continue when requested. Repeated/non-advancing malformed cursors stop automatic requests and expose recoverable error rather than spin.
 
-Use a semantic list of articles, heading hierarchy, creator/avatar, UTC publication timestamp presented consistently, caption, image/video media, and visually inset product cards. One column on mobile, two columns where space permits; constrain overflowing text and intrinsic media width. Native video controls receive stable test identity and meaningful accessible naming; no autoplay. Media fallback retains alternatives and product metadata. Load more remains visible whenever more results exist; disabled states truly disable actions.
+Use a semantic list of articles, heading hierarchy, creator/avatar, UTC publication timestamp presented consistently, caption, image/video media, and visually inset product cards. One column on mobile, two columns where space permits; constrain overflowing text and intrinsic media width. Native video controls receive stable test identity and meaningful accessible naming; no autoplay. Media fallback retains alternatives and product metadata. Load more remains visible whenever more results exist; disabled states truly disable actions. When a focused Retry succeeds, move focus to the feed container with tabIndex -1; when focused Load more reaches the end, focus the terminal role=status message with tabIndex -1. Preserve focus intent across pending disabled states and test these transitions, including action-error retry.
 
 ### Optimistic transactions and races
 

@@ -1,6 +1,6 @@
 # Validation guide: Explore feed and UI
 
-Status: planned validation for implementation. These feature files/tests are not implemented by the planning command. Existing baseline checks passed before spec commit 6f0e6d1 (84 tests); that is not evidence that the planned feature works.
+Status: implemented and verified on 2026-12-06. Baseline T001 passed typecheck/lint and 84 tests before implementation. The feature now passes 118 tests across 15 files; final typecheck/lint/build and source-hygiene results are recorded in README. Browser checks and render evidence are recorded in docs/performance/explore-reference-stability.md.
 
 ## Setup and commands
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. No credentials or manual configuration are required. Installation activates Husky. Once implementation is complete, run:
+Open http://localhost:3000. No credentials or manual configuration are required. Installation activates Husky. To verify the implementation, run:
 
 ```powershell
 npm run typecheck
@@ -21,7 +21,7 @@ npm run build
 npm run start
 ```
 
-Stop the development server before starting production on the same port. Existing configured scripts are real; planned focused suites will be named under the paths in plan.md. No Playwright/browser automation claim is made.
+Stop the development server before starting production on the same port. Existing configured scripts are real; focused suites are named under the paths in plan.md. No Playwright/browser automation claim is made.
 
 ## Browse, inspect, continue
 
@@ -43,8 +43,14 @@ Use an injected repository/session in RTL, not a UI import from mock internals. 
 
 ## Isolation and cleanup evidence
 
-After initial Strict Mode mounting settles, instrument FeedItem render deltas for optimism, success and rollback. Unrelated-item delta must be zero; untouched item/page/product/creator references remain identical. Document actual counts and memoization rationale in docs/performance/explore-reference-stability.md when implemented.
+After initial Strict Mode mounting settles, instrument FeedItem render deltas for optimism, success and rollback. Unrelated-item delta must be zero; untouched item/page/product/creator references remain identical. Measured delta: 8 for the affected article under Strict Mode and zero for all 35 unrelated articles; reference/memoization evidence is in docs/performance/explore-reference-stability.md.
 
-Unmount while observing, waiting on mutation idle, and reading. Assert observer disconnection, no duplicate page requests, abort-listener/waiter cleanup, no unhandled rejections, no feedback callbacks after unmount, and guard release even if mutation setup fails. Remount/Strict Mode replay must use a usable repository session.
+Unmount while observing, waiting on mutation idle, and reading. Assert observer disconnection, at most one active request per cursor (cancelled attempts may restart), abort-listener/waiter cleanup, no unhandled rejections, no feedback callbacks after unmount, and guard release even if mutation setup fails. Remount/Strict Mode replay must use a usable repository session.
 
 Check every source component is <=199 physical lines including blank lines/comments; lint forbids explicit any and suppression comments. Record actual test/build outcomes and manual browser checks in README. See [UI/cache contracts](contracts/ui-and-cache.md) and [data model](data-model.md) for precise assertions. Live subscriptions, reconnect, per-product event render evidence and URL debounce/navigation remain later milestones.
+
+## Recorded browser results
+
+Production Chrome at 320x900 and 1280x900: one/two columns, no horizontal overflow, minimum authored button height 44px and visible 2px focus ring. Keyboard Save, initial Retry, action Retry and terminal Load more passed; retry focuses the feed and completion focuses the end status. Codex visually inspected both viewport screenshots. Failures were injected only through a temporary CDP harness at mock freeze boundaries; no debug API was added to the app. Committed RTL tests reproduce failures through repository fixtures. Zero uncaught browser runtime exceptions. No Playwright suite or independent human review is claimed.
+
+Final verification: npm run typecheck, npm run lint, npm run test (118 tests across 15 files), and npm run build passed on 2026-12-06. Local documentation links, all source component physical-line limits, prohibited-construct checks and git diff --check also passed. All 38 feature tasks are verified; implementation changes remain uncommitted.

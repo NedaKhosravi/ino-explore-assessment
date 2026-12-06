@@ -1,0 +1,34 @@
+:root {
+  --surface: #ffffff;
+  --canvas: #f5f4f0;
+  --ink: #202b29;
+  --muted: #52635f;
+  --line: #d7dfdb;
+  --accent: #20594b;
+  --focus: #0867bc;
+  --success-bg: #e4f3e8;
+  --success-ink: #245c35;
+  --warning-bg: #fff0cf;
+  --warning-ink: #775000;
+  --neutral-bg: #edf0ef;
+  --neutral-ink: #505b56;
+  --danger: #a52e28;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-focus: var(--focus);
+  --color-danger: var(--danger);
+  --font-sans: Arial, Helvetica, sans-serif;
+  --text-label: 0.75rem;
+  --text-body: 1rem;
+  --text-title: 1.5rem;
+  --radius-card: 1.25rem;
+  --radius-control: 0.75rem;
+  --spacing: 0.25rem;
+}
