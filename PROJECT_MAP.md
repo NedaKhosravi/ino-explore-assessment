@@ -66,15 +66,18 @@
 |   `-- performance/
 |       `-- data-reference-stability.md # Verified domain-reference evidence
 |-- specs/                    # Canonical feature artifacts
-|   `-- 001-data-layer-and-mock-api/
-|       |-- spec.md           # Data contracts, seeds, mock API, stream adapter
-|       |-- checklists/requirements.md # Reviewed specification quality
-|       |-- plan.md           # Architecture, boundaries and verification plan
-|       |-- research.md       # Repository-based design decisions
-|       |-- data-model.md     # Entity validation and state transitions
-|       |-- contracts/data-services.md # Repository, stream and mock controls
-|       |-- quickstart.md     # Runnable service validation scenarios
-|       `-- tasks.md          # Ordered implementation tasks and acceptance checks
+|   |-- 001-data-layer-and-mock-api/
+|   |   |-- spec.md           # Data contracts, seeds, mock API, stream adapter
+|   |   |-- checklists/requirements.md # Reviewed specification quality
+|   |   |-- plan.md           # Architecture, boundaries and verification plan
+|   |   |-- research.md       # Repository-based design decisions
+|   |   |-- data-model.md     # Entity validation and state transitions
+|   |   |-- contracts/data-services.md # Repository, stream and mock controls
+|   |   |-- quickstart.md     # Runnable service validation scenarios
+|   |   `-- tasks.md          # Ordered implementation tasks and acceptance checks
+|   `-- 002-explore-feed-and-ui/
+|       |-- spec.md           # Primitives, feed, product cards, optimistic actions
+|       `-- checklists/requirements.md # Reviewed specification quality
 |-- src/
 |   |-- app/
 |   |   |-- layout.tsx        # Root HTML, metadata, provider composition
