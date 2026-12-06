@@ -7,9 +7,13 @@ Spec Kit was initialized for Codex on 2026-12-06 using uv/uvx 0.13.13 and
 Specify CLI `1.4.9.dev0` from upstream commit
 `be0c8d65066b576ddf734ea7a58db0b45c0e0b0f`. Generated infrastructure and nine
 Codex skills are present. The project constitution is aligned with AGENTS.md at version 1.0.0 in the
-project-setup working tree. No feature specs exist yet. Routine framework and
+repository. The first specification is [Data Layer & Mock API](../specs/001-data-layer-and-mock-api/spec.md), including the price stream adapter contract. Routine framework and
 tooling setup uses the no-new-spec exception below; feature work requires the
 full lifecycle.
+
+The first feature's [implementation plan](../specs/001-data-layer-and-mock-api/plan.md)
+and linked research, data model, contracts, and validation guide are prepared.
+Task generation and data-layer implementation remain pending.
 
 ## Initialize once
 

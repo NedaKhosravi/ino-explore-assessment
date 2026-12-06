@@ -32,6 +32,7 @@
 |-- .specify/                  # Shared Spec Kit infrastructure
 |   |-- .gitignore             # Machine-local workflow state exclusions
 |   |-- init-options.json      # Initialization options and CLI version
+|   |-- feature.json           # Ignored local pointer to the active feature
 |   |-- integration.json       # Active Codex integration settings
 |   |-- integrations/
 |   |   |-- codex.manifest.json
@@ -63,10 +64,15 @@
 |   |-- adr/                  # Planned architecture decision records
 |   |-- features/             # Planned supplementary feature explanations
 |   `-- performance/          # Planned measurement evidence
-|-- specs/                    # Planned feature artifacts
-|   `-- <feature-name>/       # Retain CLI-generated numeric prefixes
-|       |-- spec.md           # Planned flows and acceptance criteria
-|       |-- plan.md           # Planned architecture and verification
+|-- specs/                    # Canonical feature artifacts
+|   `-- 001-data-layer-and-mock-api/
+|       |-- spec.md           # Data contracts, seeds, mock API, stream adapter
+|       |-- checklists/requirements.md # Reviewed specification quality
+|       |-- plan.md           # Architecture, boundaries and verification plan
+|       |-- research.md       # Repository-based design decisions
+|       |-- data-model.md     # Entity validation and state transitions
+|       |-- contracts/data-services.md # Repository, stream and mock controls
+|       |-- quickstart.md     # Planned runnable validation scenarios
 |       `-- tasks.md          # Planned ordered atomic tasks
 |-- src/
 |   |-- app/
@@ -78,11 +84,39 @@
 |   |   |-- explore/.gitkeep  # Reserved feed, interactions, price integration
 |   |   `-- search/.gitkeep   # Reserved search, category, URL handling
 |   |-- shared/ui/.gitkeep    # Reserved tokens and UI primitives
-|   `-- data/.gitkeep         # Reserved contracts, mocks, seeds, stream
+|   `-- data/
+|       |-- .gitkeep          # Current placeholder; entries below are planned
+|       |-- index.ts          # Planned public type exports
+|       |-- types.ts          # Planned domain entities and scalar conventions
+|       |-- errors.ts         # Planned typed errors and narrowing guard
+|       |-- contracts/
+|       |   |-- explore-repository.ts # Planned feed/mutation contracts
+|       |   `-- price-stream-client.ts # Planned stream lifecycle contract
+|       `-- mock/
+|           |-- index.ts      # Planned factories and control exports
+|           |-- seed.ts       # Planned seed assembly/integrity validation
+|           |-- creators.ts   # Planned 8 creator fixtures
+|           |-- products.ts   # Planned 30 product fixtures
+|           |-- content.ts    # Planned 36 content fixtures
+|           |-- controls.ts   # Planned latency/failure/reset management
+|           |-- delay.ts      # Planned cancellation-aware delays
+|           |-- cursor.ts     # Planned cursor encoding/validation
+|           |-- explore-repository.ts # Planned filtered immutable feed
+|           |-- mutations.ts  # Planned action-scoped mutation queues
+|           |-- price-stream.ts # Planned shared stream lifecycle
+|           |-- price-events.ts # Planned deterministic event generation
+|           `-- reconnect.ts  # Planned bounded retry scheduler
 `-- tests/
     |-- setup.ts              # jest-dom matchers and RTL cleanup
     |-- integration/
-    |   `-- app.test.tsx      # Landing page and Query client lifecycle
-    |-- unit/                 # Planned unit tests
+    |   |-- app.test.tsx      # Landing page and Query client lifecycle
+    |   |-- data-services.test.ts # Planned contract substitution tests
+    |   `-- data-lifecycle.test.ts # Planned reset/dispose lifecycle tests
+    |-- helpers/data-contract-suite.ts # Planned reusable interface assertions
+    |-- unit/data/            # Planned data unit suites
+    |   |-- seed.test.ts
+    |   |-- explore-repository.test.ts
+    |   |-- mutations.test.ts
+    |   `-- price-stream.test.ts
     `-- e2e/                  # Planned optional Playwright tests
 ```
