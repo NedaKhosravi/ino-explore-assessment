@@ -1,0 +1,34 @@
+"use client";
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { ContentAction, ExploreDependencies } from "./types";
+import { executeAction } from "./action-transaction";
+
+export function useContentAction(dependencies: ExploreDependencies, contentId: string, action: ContentAction) {
+  const { coordinator } = dependencies;
+  const client = useQueryClient();
+  const key = `${contentId}:${action}`;
+  const mounted = useRef(false);
+  const [error, setError] = useState(false);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  // Subscribe only to this action's lock; stable callbacks avoid resubscribing on each count update.
+  const subscribe = useCallback((listener: () => void) => coordinator.subscribe(key, listener), [coordinator, key]);
+  const snapshot = useCallback(() => coordinator.isPending(key), [coordinator, key]);
+  const pending = useSyncExternalStore(subscribe, snapshot, () => false);
+  const mutation = useMutation({
+    mutationKey: ["explore", "action", contentId, action],
+    mutationFn: (release: () => void) => executeAction(dependencies, client, contentId, action, release),
+    retry: false,
+  });
+
+  function run(focusTarget: HTMLElement | null = null) {
+    const release = coordinator.acquire(key);
+    if (!release) return;
+    setError(false);
+    void mutation.mutateAsync(release).then(() => {
+      if (mounted.current && focusTarget?.isConnected) focusTarget.focus();
+    }, () => { if (mounted.current) setError(true); });
+  }
+  return { pending, error, run };
+}

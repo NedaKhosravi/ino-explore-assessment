@@ -64,27 +64,63 @@
 |   |-- adr/                  # Planned architecture decision records
 |   |-- features/             # Planned supplementary feature explanations
 |   `-- performance/
-|       `-- data-reference-stability.md # Verified domain-reference evidence
+|       |-- data-reference-stability.md # Verified domain-reference evidence
+|       `-- explore-reference-stability.md # Verified interaction render evidence
 |-- specs/                    # Canonical feature artifacts
-|   `-- 001-data-layer-and-mock-api/
-|       |-- spec.md           # Data contracts, seeds, mock API, stream adapter
+|   |-- 001-data-layer-and-mock-api/
+|   |   |-- spec.md           # Data contracts, seeds, mock API, stream adapter
+|   |   |-- checklists/requirements.md # Reviewed specification quality
+|   |   |-- plan.md           # Architecture, boundaries and verification plan
+|   |   |-- research.md       # Repository-based design decisions
+|   |   |-- data-model.md     # Entity validation and state transitions
+|   |   |-- contracts/data-services.md # Repository, stream and mock controls
+|   |   |-- quickstart.md     # Runnable service validation scenarios
+|   |   `-- tasks.md          # Ordered implementation tasks and acceptance checks
+|   `-- 002-explore-feed-and-ui/
+|       |-- spec.md           # Primitives, feed, product cards, optimistic actions
 |       |-- checklists/requirements.md # Reviewed specification quality
-|       |-- plan.md           # Architecture, boundaries and verification plan
-|       |-- research.md       # Repository-based design decisions
-|       |-- data-model.md     # Entity validation and state transitions
-|       |-- contracts/data-services.md # Repository, stream and mock controls
-|       |-- quickstart.md     # Runnable service validation scenarios
-|       `-- tasks.md          # Ordered implementation tasks and acceptance checks
+|       |-- plan.md           # Component boundaries, cache transactions, gates
+|       |-- research.md       # Official guidance and repository-based decisions
+|       |-- data-model.md     # State ownership and interaction transitions
+|       |-- contracts/ui-and-cache.md # Public UI, test identity and cache contracts
+|       |-- quickstart.md     # Feature validation and recorded outcomes
+|       `-- tasks.md          # Story-ordered implementation tasks and gates
 |-- src/
 |   |-- app/
 |   |   |-- layout.tsx        # Root HTML, metadata, provider composition
-|   |   |-- page.tsx          # Explore foundation landing page
+|   |   |-- page.tsx          # Explore page shell and feature composition
 |   |   |-- providers.tsx     # Stable client QueryClientProvider
+|   |   |-- explore-client.tsx # Effect-owned repository/coordinator composition
 |   |   `-- globals.css       # Tailwind import and base styles
 |   |-- features/
-|   |   |-- explore/.gitkeep  # Reserved feed, interactions, price integration
+|   |   |-- explore/
+|   |   |   |-- index.ts      # Public feed, criteria/dependency types and coordinator
+|   |   |   |-- types.ts      # Criteria, cache, action and dependency contracts
+|   |   |   |-- explore-feed.tsx # Feed composition and focus targets
+|   |   |   |-- feed-list.tsx # Ordered list and stable item dependencies
+|   |   |   |-- feed-item.tsx # Memoized creator/content/product boundary
+|   |   |   |-- content-media.tsx # Lazy image/video and failure alternatives
+|   |   |   |-- product-card.tsx # Complete linked product and stock badges
+|   |   |   |-- product-price.tsx # Independently replaceable fallback price
+|   |   |   |-- content-actions.tsx # Scoped Like/Save and retry controls
+|   |   |   |-- feed-status.tsx # Loading/error/retry/terminal presentations
+|   |   |   |-- feed-cache.ts # Stable projections and immutable field patches
+|   |   |   |-- action-transaction.ts # Cancel/capture/patch/reconcile/rollback
+|   |   |   |-- interaction-coordinator.ts # Locks, revisions and abortable waiters
+|   |   |   |-- use-explore-feed.ts # Infinite pages, races and read resumption
+|   |   |   |-- use-load-more.ts # Observer/manual cursor request guard
+|   |   |   |-- use-feed-focus.ts # Successful retry and end focus handoff
+|   |   |   `-- use-content-action.ts # Query mutation and per-action busy state
 |   |   `-- search/.gitkeep   # Reserved search, category, URL handling
-|   |-- shared/ui/.gitkeep    # Reserved tokens and UI primitives
+|   |-- shared/ui/
+|   |   |-- index.ts          # Public primitive exports
+|   |   |-- tokens.css        # Semantic colors, type, spacing and radius
+|   |   |-- button.tsx        # Native semantic button with disabled/focus states
+|   |   |-- input.tsx         # Associated label and native input
+|   |   |-- badge.tsx         # Readable semantic status variants
+|   |   |-- spinner.tsx       # Accessible or decorative progress
+|   |   |-- skeleton.tsx      # Decorative loading placeholder
+|   |   `-- media.tsx         # Lazy Next Image and accessible fallback
 |   `-- data/
 |       |-- index.ts          # Public type exports
 |       |-- types.ts          # Domain entities and scalar conventions
@@ -109,10 +145,22 @@
 `-- tests/
     |-- setup.ts              # jest-dom matchers and RTL cleanup
     |-- integration/
-    |   |-- app.test.tsx      # Landing page and Query client lifecycle
+    |   |-- app.test.tsx      # Explore entry, Query client and session lifecycle
     |   |-- data-services.test.ts # Contract substitution tests
-    |   `-- data-lifecycle.test.ts # Reset/dispose lifecycle tests
+    |   |-- data-lifecycle.test.ts # Reset/dispose lifecycle tests
+    |   |-- explore-feed.test.tsx # Pagination/recovery/criteria/focus tests
+    |   |-- explore-interactions.test.tsx # Optimistic action/concurrency/race tests
+    |   `-- explore-stability.test.tsx # Strict Mode render/reference evidence
     |-- helpers/data-contract-suite.ts # Reusable interface assertions
+    |-- helpers/explore-driver.tsx # Controlled repositories, promises and Query setup
+    |-- helpers/intersection-observer.ts # Controlled observer fixture
+    |-- unit/ui/
+    |   |-- primitives.test.tsx # Labels, focus, disabled controls and status semantics
+    |   `-- media.test.tsx    # Lazy images, alternatives and error reset
+    |-- unit/explore/
+    |   |-- product-card.test.tsx # All fields, stock, price and media fallback
+    |   |-- feed-cache.test.ts # Deduplication, patch isolation and references
+    |   `-- interaction-coordinator.test.ts # Guard, revision and cleanup cases
     |-- unit/data/            # Data unit suites
     |   |-- seed.test.ts
     |   |-- explore-repository.test.ts
