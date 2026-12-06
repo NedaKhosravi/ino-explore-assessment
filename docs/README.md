@@ -10,13 +10,16 @@ Current documentation:
 - [Spec Kit workflow](spec-kit-workflow.md): initialization, feature lifecycle,
   spec requirements, and the pre-implementation checklist.
 
-Add supplementary documents as implementation progresses:
+- [Data reference stability](performance/data-reference-stability.md): measured
+  domain-reference assertions, performance decisions and remaining render evidence.
+
+Supplementary documentation areas:
 
 - `adr/`: architecture decisions, alternatives, and consequences.
 - `features/`: supplementary feature explanations; canonical Spec Kit specs,
   plans, and tasks belong in root `specs/` as mapped in PROJECT_MAP.md.
 - `performance/`: render measurements, price-stream behavior, and trade-offs.
 
-These subdirectories are planned and should be created when their first document
-is added. Keep this index updated with links to those documents. Put deep technical
+The adr/ and features/ subdirectories remain planned; performance/ now contains
+the linked reference-stability evidence. Keep this index updated with links to those documents. Put deep technical
 explanations here and keep normative project rules in AGENTS.md.

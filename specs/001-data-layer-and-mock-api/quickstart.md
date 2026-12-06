@@ -1,6 +1,6 @@
 # Validation quickstart
 
-**Status**: Planning artifacts only. The repository currently has the foundation application and its two tests. The data modules, controls and tests described below are planned, not implemented or already verified.
+**Status**: The data modules, controls and automated validation below are implemented. The browser retains the foundation landing page; this service-layer milestone adds no feed UI. See README for actual verification outcomes.
 
 ## Setup and existing checks
 
@@ -17,9 +17,9 @@ npm run dev
 
 No credentials, environment edits, backend, or Spec Kit installation are needed to run the application. During this milestone the browser still shows the foundation landing page. Stop the dev server before final production validation. `npm start` serves a completed production build.
 
-## Planned feature validation
+## Feature validation
 
-After implementation, these paths must exist and these commands must pass; an absent suite is not successful feature verification:
+These suites exercise the implemented services; run them from the repository root:
 
 ```powershell
 npm run test -- tests/unit/data

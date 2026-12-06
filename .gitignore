@@ -6,3 +6,10 @@ coverage/
 .env*
 npm-debug.log*
 .DS_Store
+dist/
+build/
+*.log
+Thumbs.db
+*.tmp
+*.swp
+.idea/

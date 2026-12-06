@@ -63,7 +63,8 @@
 |   |-- spec-kit-workflow.md   # Initialization and feature lifecycle
 |   |-- adr/                  # Planned architecture decision records
 |   |-- features/             # Planned supplementary feature explanations
-|   `-- performance/          # Planned measurement evidence
+|   `-- performance/
+|       `-- data-reference-stability.md # Verified domain-reference evidence
 |-- specs/                    # Canonical feature artifacts
 |   `-- 001-data-layer-and-mock-api/
 |       |-- spec.md           # Data contracts, seeds, mock API, stream adapter
@@ -72,7 +73,7 @@
 |       |-- research.md       # Repository-based design decisions
 |       |-- data-model.md     # Entity validation and state transitions
 |       |-- contracts/data-services.md # Repository, stream and mock controls
-|       |-- quickstart.md     # Planned runnable validation scenarios
+|       |-- quickstart.md     # Runnable service validation scenarios
 |       `-- tasks.md          # Ordered implementation tasks and acceptance checks
 |-- src/
 |   |-- app/
@@ -85,35 +86,34 @@
 |   |   `-- search/.gitkeep   # Reserved search, category, URL handling
 |   |-- shared/ui/.gitkeep    # Reserved tokens and UI primitives
 |   `-- data/
-|       |-- .gitkeep          # Current placeholder; entries below are planned
-|       |-- index.ts          # Planned public type exports
-|       |-- types.ts          # Planned domain entities and scalar conventions
-|       |-- errors.ts         # Planned typed errors and narrowing guard
+|       |-- index.ts          # Public type exports
+|       |-- types.ts          # Domain entities and scalar conventions
+|       |-- errors.ts         # Typed errors and narrowing guard
 |       |-- contracts/
-|       |   |-- explore-repository.ts # Planned feed/mutation contracts
-|       |   `-- price-stream-client.ts # Planned stream lifecycle contract
+|       |   |-- explore-repository.ts # Feed/mutation contracts
+|       |   `-- price-stream-client.ts # Stream lifecycle contract
 |       `-- mock/
-|           |-- index.ts      # Planned factories and control exports
-|           |-- seed.ts       # Planned seed assembly/integrity validation
-|           |-- creators.ts   # Planned 8 creator fixtures
-|           |-- products.ts   # Planned 30 product fixtures
-|           |-- content.ts    # Planned 36 content fixtures
-|           |-- controls.ts   # Planned latency/failure/reset management
-|           |-- delay.ts      # Planned cancellation-aware delays
-|           |-- cursor.ts     # Planned cursor encoding/validation
-|           |-- explore-repository.ts # Planned filtered immutable feed
-|           |-- mutations.ts  # Planned action-scoped mutation queues
-|           |-- price-stream.ts # Planned shared stream lifecycle
-|           |-- price-events.ts # Planned deterministic event generation
-|           `-- reconnect.ts  # Planned bounded retry scheduler
+|           |-- index.ts      # Factories and control exports
+|           |-- seed.ts       # Seed assembly/integrity validation
+|           |-- creators.ts   # 8 creator fixtures
+|           |-- products.ts   # 30 product fixtures
+|           |-- content.ts    # 36 content fixtures
+|           |-- controls.ts   # Latency/failure/reset management
+|           |-- delay.ts      # Cancellation-aware delays
+|           |-- cursor.ts     # Cursor encoding/validation
+|           |-- explore-repository.ts # Filtered immutable feed
+|           |-- mutations.ts  # Action-scoped mutation queues
+|           |-- price-stream.ts # Shared stream lifecycle
+|           |-- price-events.ts # Deterministic event generation
+|           `-- reconnect.ts  # Bounded retry scheduler
 `-- tests/
     |-- setup.ts              # jest-dom matchers and RTL cleanup
     |-- integration/
     |   |-- app.test.tsx      # Landing page and Query client lifecycle
-    |   |-- data-services.test.ts # Planned contract substitution tests
-    |   `-- data-lifecycle.test.ts # Planned reset/dispose lifecycle tests
-    |-- helpers/data-contract-suite.ts # Planned reusable interface assertions
-    |-- unit/data/            # Planned data unit suites
+    |   |-- data-services.test.ts # Contract substitution tests
+    |   `-- data-lifecycle.test.ts # Reset/dispose lifecycle tests
+    |-- helpers/data-contract-suite.ts # Reusable interface assertions
+    |-- unit/data/            # Data unit suites
     |   |-- seed.test.ts
     |   |-- explore-repository.test.ts
     |   |-- mutations.test.ts

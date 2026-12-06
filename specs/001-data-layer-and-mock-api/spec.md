@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-06
 
-**Status**: Draft
+**Status**: Implemented and verified (data-service scope)
 
 **Input**: Strict domain contracts, realistic deterministic seeds, a replaceable Explore repository, and a controllable price stream for offline development and reliable acceptance testing.
 
