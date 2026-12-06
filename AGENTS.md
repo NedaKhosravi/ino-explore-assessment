@@ -38,6 +38,9 @@ products, like and save content, search and filter, and receive live product pri
   `any` types, and zero `eslint-disable` comments. Always run and pass the
   `typecheck`, `lint`, and `test` scripts before committing. Missing scripts or
   failed checks block committing; do not bypass the gate or claim checks passed.
+- **Pre-push build gate:** Husky runs `npm run build` through `.husky/pre-push`
+  before every push; a failed production build blocks the push. `npm install`
+  activates hooks through the `prepare` script. Do not bypass this gate.
 - **Atomic commits:** Keep each commit focused on a single logical change so
   `git log --oneline` tells a clear architectural story. Include relevant tests
   with the behavior they verify, rather than deferring all tests to the end.
@@ -82,7 +85,7 @@ feature mapping, branch integration, and the spec checklist.
 ## Stack and engineering scope
 
 - TypeScript with strict mode enabled; React; Tailwind CSS.
-- Choose Next.js App Router **or** Vite, document the choice, and commit all required
+- Use **Next.js (App Router)** with `src/app/` and commit all required
   configuration. Reviewers must need zero manual configuration to run the mock app.
 - Use TanStack Query for server state, Zustand for shared client/UI and real-time
   price state, Vitest with React Testing Library for unit/integration tests, and
@@ -96,8 +99,7 @@ feature mapping, branch integration, and the spec checklist.
 
 Use the layered paths listed in PROJECT_MAP.md:
 
-- `src/app/`: routing, application shell, providers, and composition. With Vite,
-  keep the shell and route composition here as well.
+- `src/app/`: Next.js App Router routes, application shell, providers, and composition.
 - `src/features/explore/`: feed, pagination, interactions, and integration of live
   prices into the Explore experience.
 - `src/features/search/`: debounced search, category filtering, and URL integration.
