@@ -1,4 +1,4 @@
-﻿# Implementation Plan: 03 — Search and URL Sync
+# Implementation Plan: 03 — Search and URL Sync
 
 **Branch**: `feat/search-and-url-sync` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
@@ -58,7 +58,7 @@ specs/003-search-and-url-sync/
 
 ### Source Code (repository root)
 
-New paths below are planned, not implemented.
+Paths below are implemented; verification evidence is recorded in quickstart.md.
 
 ```text
 src/features/search/
@@ -77,13 +77,15 @@ src/features/explore/
   explore-feed-results.tsx     # Extract existing feed presentation/query consumer
   use-feed-criteria.ts         # Exact-target cancel/first-page trim readiness
   index.ts                     # Modify only for public prop types if needed
-src/shared/ui/input.tsx         # Reuse unchanged
+src/shared/ui/input.tsx         # Typed React 19 input ref for reset focus
 src/data/                      # Existing public contracts/categories; no changes
  tests/unit/search/search-params.test.ts
  tests/unit/search/search-controls.test.tsx
  tests/unit/search/search-draft.test.tsx
  tests/integration/search-and-url-sync.test.tsx
  tests/integration/search-races.test.tsx
+ tests/integration/explore-criteria.test.tsx    # Cached entry/optimistic regressions
+ tests/integration/search-navigation.test.tsx   # URL acknowledgement/history regressions
  tests/integration/explore-feed.test.tsx       # Extend pagination regression cases
  tests/integration/explore-interactions.test.tsx # Extend filter/mutation races
  tests/integration/app.test.tsx               # Extend filtered entry and composition
@@ -111,9 +113,9 @@ Parse the first q/category values. Trim surrounding query whitespace; preserve q
 
 Use router.replace(href, { scroll: false }); useSearchParams remains the source of accepted committed criteria. Normalize invalid/duplicate/empty values in an idempotent effect that compares target href before replacement. Normalization alone must not trigger a new criteria request or reset a draft. Do not copy criteria into Zustand or initialize them to empty then synchronize later.
 
-Draft edits synchronously invalidate the previous timer and start one 300 ms timer. Timer closures carry a monotonically increasing draft generation, not a captured category. At expiry, request replacement using the latest category intent. Category selection uses last committed search immediately, preserves draft and its original deadline, and records the intended category for a subsequent draft commit before navigation acknowledgement.
+Draft edits synchronously invalidate the previous timer and start one 300 ms timer. Timer closures carry a monotonically increasing draft generation, not a captured category. At the 300 ms deadline, request router.replace using the latest category intent; URL acknowledgement and the subsequent criteria-bound feed request are separate observable steps, not required to complete at that deadline. Category selection uses last committed search immediately, preserves draft and its original deadline, and records the intended category for a subsequent draft commit before navigation acknowledgement.
 
-Track own replacement destinations/revisions and the current navigation generation as transient metadata. Own category acknowledgements preserve newer draft text; search/clear acknowledgements cannot erase text typed after their request. External URL changes restore the URL query and cancel drafts. A cleaned-up popstate listener synchronously invalidates draft work, even if React has not processed the restored URL yet. Clears also invalidate pending own-write intent; Clear search retains category, Clear filters removes both. Ignore stale acknowledgement metadata after a navigation generation changes. Rely on Next for route navigation ordering; validate delayed acknowledgement/clear/history sequences with the harness and a real-browser smoke check before delivery. No effect writes from an obsolete generation.
+Track own replacement destinations in request order as transient navigation revision metadata; popstate clears that pending intent and invalidates the draft generation. Own category acknowledgements preserve newer draft text; search/clear acknowledgements cannot erase text typed after their request. External URL changes restore the URL query and cancel drafts. A cleaned-up popstate listener synchronously invalidates draft work and always restores the draft from the current browser URL, even when normalized criteria or serialized parameters are unchanged and React has not processed the history entry yet. Clears also invalidate pending own-write intent; Clear search retains category, Clear filters removes both. Ignore stale acknowledgement metadata after a navigation generation changes. Rely on Next for route navigation ordering; validate delayed acknowledgement/clear/history sequences with the harness and a real-browser smoke check before delivery. No effect writes from an obsolete generation.
 
 ### First-page preparation and stale-read safety
 
@@ -127,7 +129,7 @@ Retain current signal propagation and post-await signal.throwIfAborted(), mutati
 
 ### Presentation, lifecycle, and identity
 
-Use existing Input and Button with native labeled category select and readable All option. Disable the search clear button only when there is no draft or committed search to clear; native disabled behavior and cursor precedence must agree. Keep criteria controls usable during feed requests. Stable IDs are specified in [contracts/search-and-feed.md](contracts/search-and-feed.md). Reserve a responsive minimum height for the results/loading region; no keepPreviousData across criteria. Loading and empty messages use status semantics. Clear filters returns focus to the search input after its empty-state button disappears; ordinary typing never moves focus. Feed retry/end focus rules remain unchanged.
+Use existing Input and Button with native labeled category select and readable All option. Disable the search clear button only when there is no draft or committed search to clear; native disabled behavior and cursor precedence must agree. Keep criteria controls usable during feed requests. Stable IDs are specified in [contracts/search-and-feed.md](contracts/search-and-feed.md). Reserve a responsive minimum height for the results/loading region; no keepPreviousData across criteria. Loading and empty messages use status semantics. Clear filters returns focus to the search input using focus({ preventScroll: true }) after its empty-state button disappears; ordinary typing never moves focus. Feed retry/end focus rules remain unchanged.
 
 Timer/listener and preparation cleanup must be idempotent; generation checks guard queued callbacks after disposal. Preserve the existing memoized FeedItem and projection boundaries. No new blanket memoization: any stable callback needed by a timer/listener must document that subscription boundary. Do not subscribe cards/feeds to live-price state or alter ProductPrice. Browser checks establish layout/scroll behavior; jsdom assertions alone cannot prove it.
 

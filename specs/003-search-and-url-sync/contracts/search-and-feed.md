@@ -30,7 +30,7 @@ App selects the filtered slot when query or category is active and wires Search'
 | Clear filters action | `search-clear-filters` | Accessible name Clear filters; resets UI/URL in one activation. |
 | Preparation/loading region | Existing `feed-loading` | Accessible status while preparation or first request is pending. |
 
-Interactive controls require explicit cursor-pointer; disabled controls use overriding cursor-not-allowed and native disabled behavior. Preserve entity-based content/product identities. Focus stays in input while typing/loading. Empty-state Clear filters focuses the persistent input; URL changes do not force scrolling.
+Interactive controls require explicit cursor-pointer; disabled controls use overriding cursor-not-allowed and native disabled behavior. Preserve entity-based content/product identities. Focus stays in input while typing/loading. Empty-state Clear filters focuses the persistent input with focus({ preventScroll: true }); URL changes do not force scrolling.
 
 ## URL mutation contract
 

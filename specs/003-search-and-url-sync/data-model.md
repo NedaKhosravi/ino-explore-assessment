@@ -33,8 +33,8 @@ SearchCriteria is structurally compatible with ExploreCriteria. Content, Creator
 | Own category acknowledgement | Preserve pending draft | Accepted URL criteria drive feed; do not restart timer. |
 | Own search/clear acknowledgement | Preserve edits after request | Avoid restoring older text. |
 | Clear search | Cancel pending work; set draft empty | Remove q, retain current/latest category intent. |
-| Clear filters | Cancel draft/write intent; set empty | Remove owned parameters; prepare unfiltered page0; focus input. |
-| External URL / Back / Forward | Cancel generation; restore URL q | Restore validated criteria immediately; popstate invalidates timer before rerender. |
+| Clear filters | Cancel draft/write intent; set empty | Remove owned parameters; prepare unfiltered page0; focus input with preventScroll:true. |
+| External URL / Back / Forward | Cancel generation; restore URL q | Restore validated criteria immediately; popstate invalidates the timer and restores the draft from current URL even for unchanged criteria before rerender. |
 | Criteria change | Input remains mounted | Detach old observer, prepare target key, mount only if preparation is current. |
 | Late ignored-abort response | No draft effect | Abort/revision/key protections prevent stale publication. |
 | Unmount / Strict Mode cleanup | Cancel timer, invalidate metadata, remove listener | Invalidate preparation; existing observer/session cleanup handles request lifecycle. |

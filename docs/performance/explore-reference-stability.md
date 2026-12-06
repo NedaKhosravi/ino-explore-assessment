@@ -84,3 +84,21 @@ can still fail; fallback behavior is tested independently of network availabilit
 
 No live event render-isolation, production timing benchmark, screen-reader audit,
 Playwright suite, or clean-clone validation is claimed here.
+
+## Feature 03 regression evidence
+
+The 36-article Strict Mode test was rerun after adding the criteria-entry gate.
+The fixture now explicitly loads page two after page-zero preparation; assertions
+remain 8 renders for the affected article and 0 for each of the 35 unrelated
+articles across optimism/success/rollback. All untouched reference assertions pass.
+
+`tests/integration/explore-criteria.test.tsx` additionally verifies page-zero
+identity across cache trimming, no 36-item cached continuation frame at entry,
+rapid A to B to A during held preparation, equivalent-key pagination retention, and
+both Like/Save failures on discarded pages without recreating them or erasing an
+independent page-zero success. A pending preparation disposed before completion
+mounts no query and creates no absent cache data.
+
+The search draft's cancellation/restoration callbacks use useCallback to preserve
+the popstate subscription identity through typing; no new memoized cards or
+server-state stores were added. Input drafts remain local; Query owns the cache.

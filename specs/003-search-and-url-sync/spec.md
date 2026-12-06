@@ -1,10 +1,10 @@
-﻿# Feature Specification: 03 — Debounced Search, Category Filter, Stale Response Prevention, and URL Query Sync
+# Feature Specification: 03 — Debounced Search, Category Filter, Stale Response Prevention, and URL Query Sync
 
 **Feature Branch**: `feat/search-and-url-sync`
 
 **Created**: 2026-12-06
 
-**Status**: Draft — validated for planning
+**Status**: Implemented — acceptance verified
 
 **Input**: Find Explore content through debounced search and category filtering, keep results trustworthy during rapid changes, and share or restore criteria through the URL.
 
@@ -54,7 +54,7 @@ As a visitor, I can open a filtered link, navigate browser history, and recover 
 1. **Given** `?q=studio&category=home`, **When** I open or reload Explore, **Then** controls reflect those criteria and the first feed request uses them without a typing delay or preceding unfiltered request.
 2. **Given** active criteria, **When** I change or clear them, **Then** `q` and `category` reflect committed values without a full reload or forced scroll jump; empty values disappear and unrelated parameters remain.
 3. **Given** an uncommitted draft, **When** Back or Forward restores another Explore URL, **Then** controls and results reflect that URL immediately and the old draft cannot later overwrite it.
-4. **Given** no matching content, **When** I activate Clear filters, **Then** both controls reset, `q` and `category` disappear, pending drafts are cancelled, and the unfiltered first page is shown.
+4. **Given** no matching content, **When** I activate Clear filters, **Then** both controls reset, `q` and `category` disappear, pending drafts are cancelled, and the unfiltered first page is shown; focus returns to the search input with `focus({ preventScroll: true })`.
 
 ### Edge Cases
 
@@ -72,7 +72,7 @@ As a visitor, I can open a filtered link, navigate browser history, and recover 
 
 - **FR-001**: Provide a labeled search input with an accessible clear button and a labeled category control including All and the five existing categories, above Explore. Preserve readable mobile layout, keyboard access, visible focus, touch targets, and accurate selected/disabled states.
 - **FR-002**: Search MUST use case-insensitive substring matching across caption, creator display name, and linked product titles, ignoring surrounding whitespace. Category MUST match any linked product; search and category combine with AND at content level. Preserve existing ordering and all linked products.
-- **FR-003**: Typing MUST update the visible draft immediately and commit only after 300 ms without edits. Category changes, explicit clears, direct URL loading, and history restoration MUST take effect without that delay. Equivalent normalized criteria MUST NOT create redundant transitions.
+- **FR-003**: Typing MUST update the visible draft immediately and request URL replacement only after 300 ms without edits; accepted URL criteria and the subsequent feed request are verified as separate steps. Category changes, explicit clears, direct URL loading, and history restoration MUST take effect without that delay. Equivalent normalized criteria MUST NOT create redundant transitions.
 - **FR-004**: The URL MUST be canonical for committed criteria using `q` and `category`. Initialize controls and the first request from it, synchronize both on Back/Forward, remove empty parameters, preserve unrelated parameters, and round-trip encoded values. Ordinary filter edits replace the current history entry without reloading or forcing scroll; they do not create an entry per edit.
 - **FR-005**: Pending draft commits MUST be discarded on history navigation, clear search, Clear filters, or unmount. Category changes MUST preserve the pending draft and combine its eventual commit with the newest category without restoring an older selection.
 - **FR-006**: Each changed committed criterion MUST begin with the first page requesting up to 20 items, discard prior continuation position, prevent duplicate in-flight page loads, and deduplicate content IDs. Previously loaded pages MUST NOT be mixed into new results, including when revisiting cached criteria.
@@ -93,7 +93,7 @@ As a visitor, I can open a filtered link, navigate browser history, and recover 
 ### Measurable Outcomes
 
 - **SC-001**: All controlled caption, creator-name, and product-title searches return exactly the expected content; every category and combined-filter case excludes all nonmatching content.
-- **SC-002**: A rapid typing burst commits zero intermediate searches and exactly one final search at 300 ms after the last edit; explicit resets and category selection require no typing delay.
+- **SC-002**: A rapid typing burst commits zero intermediate searches and exactly one final URL replacement request (`router.replace`) at the 300 ms debounce deadline after the last edit; URL acceptance and subsequent feed fetching are verified as distinct steps; explicit resets and category selection require no typing delay.
 - **SC-003**: Across all tested out-of-order sequences, zero obsolete items, errors, or continuation pages appear as current results. Every changed criterion starts on its first page with no duplicate content IDs.
 - **SC-004**: Every tested direct link, reload, and existing Back/Forward entry restores matching controls and results; no delayed draft overrides navigation and no filter edit causes a full reload or forced scroll jump.
 - **SC-005**: A visitor can recover from any filtered empty result in one Clear filters activation, leaving no active search/category parameters and restoring the unfiltered first page.
@@ -105,5 +105,5 @@ As a visitor, I can open a filtered link, navigate browser history, and recover 
 - Depends on [feature 01](../001-data-layer-and-mock-api/spec.md) and [feature 02](../002-explore-feed-and-ui/spec.md). Existing [repository contract](../../src/data/contracts/explore-repository.ts), [domain categories](../../src/data/types.ts), and [Explore public boundary](../../src/features/explore/index.ts) already support criteria and remain the integration basis; UI code must not import seeds or transport internals.
 - Mandated planning constraints: search belongs in `src/features/search/`, reuses the existing Input primitive, and integrates through app composition and public Explore contracts. Next.js URL parameters own committed criteria; TanStack Query owns feed/cache lifecycle and propagates AbortSignal cancellation. Drafts remain local; no duplicate URL/server state enters Zustand. Existing per-product price boundaries and independent optimistic mutations remain intact.
 - Every source file introduced or changed for this feature stays under 200 physical lines, with zero explicit `any` and zero `eslint-disable` comments. Interactive controls require stable `data-testid` values, explicit `cursor-pointer`, and overriding `cursor-not-allowed` plus disabled behavior when disabled. Preserve entity-based feed/product test identities and Strict Mode safe cleanup.
-- Planning/tasks MUST retain deterministic Vitest/React Testing Library coverage with fake timers and controllable responses; typecheck, lint, and tests are required before commits, and production build before delivery. This specification reports no implementation or test completion.
+- Planning/tasks MUST retain deterministic Vitest/React Testing Library coverage with fake timers and controllable responses; typecheck, lint, and tests are required before commits, and production build before delivery. Implementation verification is recorded in quickstart.md; the specification defines the acceptance contract.
 - No autocomplete, relevance ranking, fuzzy matching, new categories, saved searches, new interaction policy, or live-price stream implementation is included. History restoration applies to existing entries; ordinary filter edits intentionally replace rather than add entries.

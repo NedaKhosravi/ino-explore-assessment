@@ -1,4 +1,5 @@
 import { ExploreClient } from "./explore-client";
+import { Suspense } from "react";
 
 export default function Home() {
   return (
@@ -11,7 +12,9 @@ export default function Home() {
         </div>
         <span className="rounded-full border border-line px-4 py-2 text-xs font-medium text-muted">The discovery edit</span>
       </header>
-      <ExploreClient />
+      <Suspense fallback={<p role="status" className="min-h-96">Preparing your discoveries…</p>}>
+        <ExploreClient />
+      </Suspense>
     </main>
   );
 }
