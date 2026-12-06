@@ -53,7 +53,7 @@ specs/003-search-and-url-sync/
   data-model.md
   contracts/search-and-feed.md
   quickstart.md
-  tasks.md                     # Future speckit-tasks output; not generated here
+  tasks.md                     # Generated implementation tasks; work not started
 ```
 
 ### Source Code (repository root)

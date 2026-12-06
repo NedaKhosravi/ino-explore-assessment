@@ -92,7 +92,8 @@
 |       |-- research.md       # Installed guides, alternatives and race decisions
 |       |-- data-model.md     # Criteria validation, ownership and lifecycle transitions
 |       |-- contracts/search-and-feed.md # Public search, empty slot and test identities
-|       `-- quickstart.md     # Planned scenarios and actual baseline outcomes
+|       |-- quickstart.md     # Planned scenarios and actual baseline outcomes
+|       `-- tasks.md          # Story-ordered search implementation and acceptance gates
 |-- src/
 |   |-- app/
 |   |   |-- layout.tsx        # Root HTML, metadata, provider composition
