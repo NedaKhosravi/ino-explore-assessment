@@ -154,3 +154,6 @@ After implementation run those commands plus `npm run build`, inspect physical s
 ## Complexity Tracking
 
 No constitution violations. Two bounded lifecycle mechanisms are necessary: local draft/navigation generations prevent delayed URL writes; an Explore cache preparation gate prevents cached page flashes and preserves first-page optimistic fields. Neither stores duplicate canonical criteria. Trade-off: revisiting a filter refetches only its first page and intentionally discards its continuation history.
+
+## UI polish implementation
+Keep existing hooks, Query transactions, Zustand selectors and memo boundaries intact. Change presentation in existing components; add a shared decorative SVG icon primitive. Enhance the native category select with semantic pressed buttons using the existing onCategory callback. Keep connected retry visually hidden but accessible and disabled. Use a generated SVG video poster and local playback overlay state. Verify existing timing/render suites and focused presentation assertions, then capture desktop/mobile/search/empty/action screenshots.

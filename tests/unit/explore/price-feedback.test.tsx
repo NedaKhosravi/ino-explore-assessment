@@ -40,7 +40,7 @@ it("preserves a cue at 500ms through newer same-price events to the original exp
 it("restarts only on changed prices and compares the first update with fallback", () => {
   const { driver } = setup();
   act(() => driver.emit(priceEvent("a", 900)));
-  expect(cue()).toHaveTextContent("Price decreased");
+  expect(cue()).toHaveTextContent("Price dropped");
   act(() => vi.advanceTimersByTime(500));
   act(() => driver.emit(priceEvent("a", 1100, 2)));
   expect(cue()).toHaveTextContent("Price increased");

@@ -5,6 +5,7 @@
 |-- AGENTS.md                  # Primary architecture and engineering rules
 |-- PROJECT_MAP.md             # Repository path map
 |-- README.md                  # Setup, architecture, verification, limitations
+|-- screen-shots/              # Refreshed desktop/mobile UI captures; before/ retains originals
 |-- package.json               # npm scripts and dependencies
 |-- package-lock.json          # Reproducible dependency graph
 |-- next.config.ts             # Next.js App Router configuration
@@ -18,45 +19,13 @@
 |-- .husky/
 |   |-- pre-push               # Production build gate
 |   `-- _/                     # Ignored Husky-generated executable wrappers
-|-- .agents/skills/
-|   |-- README.md              # Installed skills and reusable workflow index
-|   |-- speckit-analyze/SKILL.md
-|   |-- speckit-checklist/SKILL.md
-|   |-- speckit-clarify/SKILL.md
-|   |-- speckit-constitution/SKILL.md
-|   |-- speckit-converge/SKILL.md
-|   |-- speckit-implement/SKILL.md
-|   |-- speckit-plan/SKILL.md
-|   |-- speckit-specify/SKILL.md
-|   `-- speckit-tasks/SKILL.md
-|-- .specify/                  # Shared Spec Kit infrastructure
-|   |-- .gitignore             # Machine-local workflow state exclusions
-|   |-- init-options.json      # Initialization options and CLI version
-|   |-- feature.json           # Ignored local pointer to the active feature
-|   |-- integration.json       # Active Codex integration settings
-|   |-- integrations/
-|   |   |-- codex.manifest.json
-|   |   `-- speckit.manifest.json
-|   |-- memory/
-|   |   |-- .constitution-template.json
-|   |   `-- constitution.md    # Project principles aligned with AGENTS.md
-|   |-- templates/
-|   |   |-- checklist-template.md
-|   |   |-- constitution-template.md
-|   |   |-- plan-template.md
-|   |   |-- spec-template.md
-|   |   `-- tasks-template.md
-|   |-- scripts/powershell/
-|   |   |-- check-prerequisites.ps1
-|   |   |-- common.ps1
-|   |   |-- create-new-feature.ps1
-|   |   |-- markdown_sections.py
-|   |   |-- resolve-template.ps1
-|   |   |-- setup-plan.ps1
-|   |   `-- setup-tasks.ps1
-|   `-- workflows/
-|       |-- workflow-registry.json
-|       `-- speckit/workflow.yml
+|-- .agents/skills/            # Installed speckit-*/SKILL.md; index in README.md
+|-- .specify/                  # Shared Spec Kit infrastructure (see docs/spec-kit-workflow.md)
+|   |-- memory/constitution.md # Single project constitution
+|   |-- templates/            # Spec, plan, tasks, checklist and constitution templates
+|   |-- scripts/powershell/   # Feature resolution, prerequisites and artifact setup
+|   |-- integrations/         # Codex and Spec Kit manifests
+|   `-- workflows/            # Workflow registry and speckit/workflow.yml
 |-- docs/
 |   |-- README.md              # Supplementary documentation index
 |   |-- git-workflow.md        # Branches, commit gates, pre-push build hook
@@ -117,7 +86,7 @@
 |   |   |   |-- types.ts      # Criteria, cache, action and dependency contracts
 |   |   |   |-- explore-feed.tsx # Criteria preparation gate and empty-state slot
 |   |   |   |-- explore-feed-results.tsx # Query/results consumer and focus targets
-|   |   |   |-- feed-list.tsx # Ordered list and stable item dependencies
+|   |   |   |-- feed-list.tsx # Responsive parity masonry with stable item dependencies
 |   |   |   |-- feed-item.tsx # Memoized creator/content/product boundary
 |   |   |   |-- content-media.tsx # Lazy image/video and failure alternatives
 |   |   |   |-- product-card.tsx # Complete linked product and stock badges
@@ -146,9 +115,10 @@
 |   |       |-- search-params.ts # URL parsing, normalization and serialization
 |   |       |-- use-search-criteria.ts # Next URL/navigation integration
 |   |       |-- use-search-draft.ts # Draft debounce and generation cleanup
-|   |       |-- search-controls.tsx # Labeled Input, clear and category select
+|   |       |-- search-controls.tsx # Sticky inline search, category pills and accessible select
 |   |       `-- search-empty-state.tsx # Filtered-empty reset presentation
 |   |-- shared/ui/
+|   |   |-- icon.tsx          # Decorative SVG search, heart, bookmark and play icons
 |   |   |-- index.ts          # Public primitive exports
 |   |   |-- tokens.css        # Semantic colors, type, spacing and radius
 |   |   |-- button.tsx        # Native semantic button with disabled/focus states
@@ -209,6 +179,7 @@
     |   `-- media.test.tsx    # Lazy images, alternatives and error reset
     |-- unit/explore/
     |   |-- product-card.test.tsx # All fields, stock, price and media fallback
+    |   |-- feed-list.test.tsx # Masonry parity, append identity and responsive cleanup
     |   |-- price-store.test.ts # event ordering, validation and references
     |   |-- price-stream-binding.test.ts # registration and stale-callback guards
     |   |-- price-feedback.test.tsx # direction, expiry and cleanup

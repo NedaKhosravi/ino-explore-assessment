@@ -2,6 +2,7 @@
 
 import type { Content } from "@/data";
 import { Button } from "@/shared/ui";
+import { Icon } from "@/shared/ui/icon";
 import type { ContentAction, ExploreDependencies } from "./types";
 import { useContentAction } from "./use-content-action";
 
@@ -13,8 +14,10 @@ function ActionControl({ content, action, repository, coordinator }: ExploreDepe
   return <div className="min-w-0 flex-1 space-y-2">
     <Button data-testid={`${action}-${content.id}`} aria-label={`${label} content by ${content.creator.displayName}`}
       aria-pressed={pressed} disabled={pending} onClick={() => run()}
-      className={`w-full ${pressed ? "border-accent text-accent" : ""}`}>
-      <span aria-hidden="true">{action === "like" ? (pressed ? "♥" : "♡") : (pressed ? "▣" : "▢")}</span>
+      className={`flex w-full items-center justify-center gap-2 rounded-full ${pressed
+        ? action === "like" ? "border-rose-200 bg-rose-50 text-rose-600" : "border-zinc-300 bg-zinc-100 text-zinc-900" : ""}`}>
+      <Icon name={action === "like" ? "heart" : "bookmark"}
+        className={`size-4 ${pressed ? action === "like" ? "fill-rose-500 stroke-rose-500" : "fill-zinc-900" : ""}`} />
       {" "}{label} <span className="tabular-nums">{count}</span>
     </Button>
     {error && <div className="space-y-2 text-xs text-danger">

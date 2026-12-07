@@ -46,7 +46,7 @@ it("searches each supported field and combines category at content level", async
   act(() => navigation.history("/"));
   await screen.findAllByRole("article");
   for (const category of ["fashion", "beauty", "home", "electronics", "fitness", ""]) {
-    fireEvent.change(screen.getByTestId("search-category"), { target: { value: category } });
+    fireEvent.click(screen.getByTestId(`search-category-pill-${category || "all"}`));
     const expected = await view.source.repository.getExploreFeed({ category: category || null, limit: 20 });
     await waitFor(() => expect(screen.getAllByRole("article").map(article => article.dataset.testid))
       .toEqual(expected.items.map(content => `content-${content.id}`)));

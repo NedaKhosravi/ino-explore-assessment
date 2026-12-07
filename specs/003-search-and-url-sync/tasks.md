@@ -160,3 +160,7 @@ results are recorded in quickstart.md. Final diff/source review passed; all 55
 source TS/TSX files are below 200 physical lines, with zero prohibited constructs.
 Required commit gates were renewed after documentation edits. No extension hooks file is
 present; no implementation hooks are registered.
+
+## UI polish follow-up
+- [x] Polish existing UI presentation and compatible controls; verify updated visible-ID and price-copy assertions plus category pills. Suggested commit: feat(ui): polish Explore controls and cards.
+- [x] Pass typecheck, lint, test and build; recapture six screen-shots and review mobile/desktop layouts. Suggested commit: docs(ui): record polish verification and screenshots.

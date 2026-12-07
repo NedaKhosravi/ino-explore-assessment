@@ -161,3 +161,11 @@ Before every staging/commit action review git diff including new files and stage
 ## Completion evidence
 
 2026-12-06: npm run typecheck, npm run lint, npm run test (118 tests / 15 files), and npm run build all passed. Source component line caps, prohibited constructs, local links and git diff --check passed. Production Chrome checks at 320px and 1280px passed keyboard actions/retries, focus handoffs, layout overflow, target sizing and visible focus; viewport screenshots were visually inspected by Codex. See docs/performance/explore-reference-stability.md and quickstart.md for measurements and review limitations. No implementation commit, push, Playwright suite, independent human review or clean-clone validation is claimed by this run.
+
+## UI polish follow-up
+- [x] Polish existing UI presentation and compatible controls; verify updated visible-ID and price-copy assertions plus category pills. Suggested commit: feat(ui): polish Explore controls and cards.
+- [x] Pass typecheck, lint, test and build; recapture six screen-shots and review mobile/desktop layouts. Suggested commit: docs(ui): record polish verification and screenshots.
+
+## Desktop masonry follow-up
+- [x] Implement responsive parity columns and verify append identity/mobile order without changing state contracts. Suggested commit: feat(ui): stack desktop feed in stable masonry columns.
+- [x] Pass typecheck, lint, test, build and refresh desktop full-feed/interactions screenshots. Suggested commit: docs(ui): record masonry layout verification.

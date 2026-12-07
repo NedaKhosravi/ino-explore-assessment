@@ -8,10 +8,11 @@ const product: Product = { id: "p1", title: "Linen Shirt", brand: "Fieldwork", i
 
 it("shows every product field, readable stock and fallback minor-unit price", () => {
   const view = render(<ProductCard product={product} contentId="c1" />);
-  for (const text of ["Linen Shirt", "Fieldwork", "p1", "USD", "Fashion", "In stock", "$68.00"]) {
+  for (const text of ["Linen Shirt", "Fieldwork", "USD", "Fashion", "In stock", "$68.00"]) {
     expect(screen.getByText(text)).toBeVisible();
   }
   expect(screen.getByTestId("product-c1-p1")).toBeVisible();
+  expect(screen.queryByText("p1")).not.toBeInTheDocument();
   fireEvent.error(screen.getByAltText("Linen Shirt"));
   expect(screen.getByRole("img", { name: /unavailable/ })).toBeVisible();
   view.rerender(<><ProductCard product={{ ...product, price: 0, stockStatus: "low_stock" }} contentId="c1" />

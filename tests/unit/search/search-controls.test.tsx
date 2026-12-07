@@ -18,6 +18,12 @@ it("labels controls, preserves test identities and exposes category selection", 
   expect(onDraft).toHaveBeenCalledWith("new");
   const select = screen.getByRole("combobox", { name: "Category" });
   expect(select).toHaveValue("home");
+  expect(screen.getByTestId("search-category-pill-home")).toHaveAttribute("aria-pressed", "true");
+  const fashion = screen.getByRole("button", { name: "Fashion" });
+  fashion.focus();
+  expect(fashion).toHaveFocus();
+  fireEvent.click(fashion);
+  expect(onCategory).toHaveBeenLastCalledWith("fashion");
   for (const category of categories) {
     expect(screen.getByTestId(`search-category-${category}`)).toBeInTheDocument();
     fireEvent.change(select, { target: { value: category } });
