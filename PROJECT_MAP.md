@@ -11,6 +11,7 @@
 | `specs/006-virtualized-feed/data-model.md` | Geometry, focus and transient action-feedback lifecycles |
 | `specs/006-virtualized-feed/contracts/windowed-feed.md` | UI compatibility, internal boundaries and lifecycle contract |
 | `specs/006-virtualized-feed/quickstart.md` | Planned deterministic/browser validation and actual baseline |
+| `specs/006-virtualized-feed/tasks.md` | Dependency-ordered implementation tasks, acceptance checkpoints and commit groups |
 
 `.specify/feature.json` selects this feature for downstream Spec Kit commands.
 The following paths are planned, not implemented:
