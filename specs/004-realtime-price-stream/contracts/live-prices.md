@@ -1,6 +1,6 @@
-﻿# Contracts: Live Prices and Explore Composition
+# Contracts: Live Prices and Explore Composition
 
-These are planned feature interfaces; source implementation has not started. Existing public PriceStreamClient and PriceUpdateEvent signatures remain unchanged.
+These interfaces are implemented by Feature 04. Existing public PriceStreamClient and PriceUpdateEvent signatures remain unchanged.
 
 ## Service contract
 
@@ -10,7 +10,7 @@ Subscription ordering: register guarded listeners, read current status, call con
 
 ## Public Explore composition
 
-Planned exports from `src/features/explore/index.ts`:
+Public exports from `src/features/explore/index.ts`:
 
 | Export | Contract |
 | --- | --- |
@@ -31,7 +31,7 @@ Preserve ProductPrice props: productId, fallbackPrice, currency, contentId. Pres
 
 The price selector returns `state.prices[productId]` or undefined, retaining snapshot identity for unrelated updates. No selector returns a new object for each store evaluation. No price event calls Query invalidation, setQueryData, repository reads, or any optimistic transaction helper.
 
-Feedback reserves stable space and uses an up/down cue plus meaningful text. Planned ID: `price-change-${contentId}-${productId}`. A polite atomic price region conveys changed value/direction without declaring the feed itself live. Same-price newer events have no cue; historic cached entries do not flash on mount. No animation is required; any future animation must respect reduced motion. All timer work is local and cancellable.
+Feedback reserves stable space and uses an up/down cue plus meaningful text. Stable ID: `price-change-${contentId}-${productId}`. A polite atomic price region conveys changed value/direction without declaring the feed itself live. Same-price newer events create no cue and preserve any active cue to its original expiry; historic cached entries do not flash on mount. No animation is required; any future animation must respect reduced motion. All timer work is local and cancellable.
 
 ## Connection header UI
 

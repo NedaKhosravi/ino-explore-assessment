@@ -1,10 +1,10 @@
-﻿# Feature Specification: 04 — Real-Time Product Price Updates, Render Isolation, and Connection Lifecycle
+# Feature Specification: 04 — Real-Time Product Price Updates, Render Isolation, and Connection Lifecycle
 
 **Feature Branch**: `feat/realtime-price-stream`
 
 **Created**: 2026-12-07
 
-**Status**: Draft — ready for planning
+**Status**: ready for implementation
 
 **Input**: Show live product prices without refreshing or re-rendering the Explore feed, retain useful prices through connection failures, and prove isolated updates and complete cleanup.
 
@@ -69,7 +69,7 @@ As a visitor, I can change filters, load more items, and leave or revisit Explor
 ### Functional Requirements
 
 - **FR-001**: Maintain dedicated normalized Zustand live-price state keyed by `productId`, separate from TanStack Query. Entries MUST contain integer-cent `price`, optional `previousPrice`, and epoch-millisecond `updatedAt` derived from the existing UTC ISO event timestamp. Preserve the `PriceUpdateEvent` transport contract.
-- **FR-002**: Accept strictly newer timestamps per product atomically, recording the prior accepted price when present. Replace only the affected entry, preserving all other entry references. Ignore duplicate/older events without notifications or reference changes; reject invalid boundary values safely. Keep connection status in a separate subscription slice so status changes do not notify product subscribers and price changes do not notify status subscribers.
+- **FR-002**: Accept strictly newer timestamps per product atomically, recording the prior accepted price when present. Replace only the affected entry, preserving all other entry references. Rejected, duplicate/older, and other no-op events MUST preserve the exact store root and produce zero store notifications. Atomic Zustand selectors MUST enforce zero unrelated component re-renders: status changes must not re-render price displays/cards/feed, and price changes must not re-render unrelated displays or the status subscriber.
 - **FR-003**: The smallest existing `ProductPrice` boundary inside `ProductCard` MUST subscribe only to its product slice through an atomic selector, such as `useProductLivePrice(productId)`, using stable primitives or appropriate equality. Cards, feed items, and lists MUST NOT subscribe to the entire price map or connection state.
 - **FR-004**: Display accepted live prices or the existing fallback, retaining currency formatting and every ProductCard field. All mounted instances of the affected product MUST update immediately without feed invalidation, refetch, or cache writes. Preserve Query pages, content, product objects, and unrelated price-entry references.
 - **FR-005**: Changed prices MUST expose the 1-second non-color-only up/down cue in Story 1, reserve layout space, offer an accessible textual equivalent, and respect reduced motion. Unchanged prices MUST NOT trigger feedback. Feedback state/timers remain local to the isolated price boundary.

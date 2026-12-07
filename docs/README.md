@@ -14,6 +14,8 @@ Current documentation:
   domain-reference assertions, performance decisions and remaining render evidence.
 - [Explore reference stability](performance/explore-reference-stability.md): measured
   interaction rendering, unchanged cache references, race protection and browser checks.
+- [Live price isolation](performance/price-render-isolation.md): measured price/status
+  render deltas, retained references, reconnect/cleanup and production browser checks.
 
 Supplementary documentation areas:
 

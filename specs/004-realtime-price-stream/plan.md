@@ -1,4 +1,4 @@
-﻿# Implementation Plan: 04 — Real-Time Prices and Render Isolation
+# Implementation Plan: 04 — Real-Time Prices and Render Isolation
 
 **Branch**: `feat/realtime-price-stream` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
@@ -53,12 +53,12 @@ specs/004-realtime-price-stream/
   data-model.md
   contracts/live-prices.md
   quickstart.md
-  tasks.md                       # Generated implementation tasks; all pending
+  tasks.md                       # Implementation tasks and verified completion markers
 ```
 
 ### Source Code (repository root)
 
-New paths below are planned, not implemented.
+Paths below are implemented; verification evidence is recorded in quickstart.md.
 
 ```text
 src/features/explore/
@@ -112,7 +112,7 @@ The current header lives above ExploreClient in page.tsx. Pass its static headin
 
 Use createStore from zustand/vanilla. State contains prices and connectionStatus; actions accept unknown event input and validated statuses. Validate canonical millisecond UTC ISO strings with round-trip conversion, nonblank IDs, and safe nonnegative integer cents without importing mock validators. Build a safe own-key dictionary (including protection against prototype keys). Do not require the currently loaded product catalog: valid hidden-product events must survive until displayed.
 
-Return the identical root for rejected or non-newer events. Accepted events shallow-copy the map and replace only their entry; previousPrice is the prior accepted price, undefined on the first event. A newer equal-price event advances updatedAt and may render its matching price boundary, but triggers no direction cue. Status equality is also a complete no-op. A status update preserves the entire prices reference. Raw Zustand listeners may observe a root change; selector equality prevents unrelated React subscribers from rendering, which is the isolation requirement.
+Return the identical root for rejected or non-newer events. Accepted events shallow-copy the map and replace only their entry; previousPrice is the prior accepted price, undefined on the first event. A newer equal-price event advances updatedAt and may render its matching price boundary, but triggers no direction cue. Status equality is also a complete no-op. A status update preserves the entire prices reference. Rejected, duplicate/older and no-op events produce zero store notifications. Accepted root changes may notify raw Zustand listeners; atomic selector equality enforces zero unrelated component re-renders, which is the isolation requirement.
 
 ProductPrice calls useProductLivePrice(productId), selecting the stable entry reference or undefined. Header selects only the status string. Neither selector allocates an object/array. Context carries the same handles throughout the session, with no price-driven provider state. For standalone ProductCard/ExploreFeed use without PriceProvider, support a permanently empty read-only fallback store with no stream or mutation API; hook ordering remains unconditional. Production composition always provides a session store. No module-level mutable session store or reset-in-render mechanism.
 
@@ -120,7 +120,7 @@ ProductPrice calls useProductLivePrice(productId), selecting the stable entry re
 
 Continue cents/100 formatting using en-US USD and retain existing price test IDs. Reserve cue width/height even while inactive. Expose up/down text or symbol plus a textual equivalent, readable contrast, and a polite atomic price announcement without making the whole feed live. Use no motion animation by default, satisfying reduced-motion preferences.
 
-A local feedback hook compares the first live price with fallback and subsequent accepted prices with previousPrice. An unchanged newer price must clear/suppress directional feedback rather than replay the prior direction. Track event revision for successive updates, restart the 1000ms timer only on numeric changes, clear timers on replacement/unmount, and guard queued expiry. Use receipt-time local timers, never Date.now minus mock event timestamps. A newly mounted price with an already cached value starts without a historical change flash; its next changed value triggers the cue. Fake-time tests cover equal values, rapid reversals, expiry and remount.
+A local feedback hook compares the first live price with fallback and subsequent accepted prices with previousPrice. A newer unchanged-price event must preserve an active direction cue until its original expiry, without clearing it early or restarting its timer. If no cue is active, it must not create one. Track event revision for successive updates, restart the 1000ms timer only on numeric changes, clear timers on replacement/unmount, and guard queued expiry. Use receipt-time local timers, never Date.now minus mock event timestamps. A newly mounted price with an already cached value starts without a historical change flash; its next changed value triggers the cue. Fake-time tests cover equal values, rapid reversals, expiry and remount.
 
 ### Render evidence and memoization
 
@@ -141,4 +141,4 @@ Use test-only wrappers that execute the actual FeedList, FeedItem, ProductCard a
 
 ## Complexity Tracking
 
-No constitution violations or exceptions. The read-only empty fallback preserves standalone card reuse; it is not an active global session or second state owner. Phase 1 design is complete; task generation and implementation are subsequent steps.
+No constitution violations or exceptions. The read-only empty fallback preserves standalone card reuse; it is not an active global session or second state owner. Design and implementation are complete; verification is recorded in quickstart.md and docs/performance/price-render-isolation.md.

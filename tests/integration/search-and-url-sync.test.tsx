@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ExploreClient } from "@/app/explore-client";
-import { createInteractionCoordinator } from "@/features/explore";
+import { createInteractionCoordinator, createPriceStore } from "@/features/explore";
+import { priceStreamDriver } from "../helpers/price-stream-driver";
 import { createMockExploreRepository } from "@/data/mock";
 import { createNavigationDriver } from "../helpers/navigation-driver";
 import { queryWrapper } from "../helpers/explore-driver";
@@ -22,8 +23,9 @@ function mount(options: { initialFailure?: boolean; continuationFailure?: boolea
   if (options.continuationFailure) source.controls.failOnCall({ operation: "feed", call: 2 });
   if (options.empty) reads.mockResolvedValue({ items: [], products: {}, nextCursor: null });
   const coordinator = createInteractionCoordinator();
-  const create = () => ({ repository: source.repository, coordinator,
-    dispose() { coordinator.dispose(); source.dispose(); } });
+  const stream = priceStreamDriver();
+  const create = () => ({ repository: source.repository, coordinator, priceStream: stream.client, priceStore: createPriceStore(),
+    dispose() { stream.client.dispose(); coordinator.dispose(); source.dispose(); } });
   const view = render(<ExploreClient create={create} />, { wrapper: queryWrapper().Wrapper });
   return { ...view, source, reads };
 }

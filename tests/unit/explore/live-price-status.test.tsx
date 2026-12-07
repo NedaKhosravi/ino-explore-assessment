@@ -1,0 +1,32 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { expect, it } from "vitest";
+import { PriceProvider, createPriceStore } from "@/features/explore";
+import { LivePriceStatus } from "@/features/explore/live-price-status";
+import { priceStreamDriver } from "../../helpers/price-stream-driver";
+
+it("announces status and keeps a semantic retry disabled outside disconnected state", () => {
+  const driver = priceStreamDriver();
+  render(<PriceProvider store={createPriceStore()} client={driver.client}><LivePriceStatus /></PriceProvider>);
+  const status = screen.getByTestId("price-stream-status");
+  const retry = screen.getByRole("button", { name: "Retry live prices" });
+  expect(status).toHaveAttribute("role", "status");
+  expect(status).toHaveAttribute("aria-live", "polite");
+  expect(status).toHaveTextContent("Live prices");
+  expect(retry).toBeDisabled();
+  expect(retry).toHaveClass("cursor-pointer", "disabled:cursor-not-allowed");
+  fireEvent.click(retry);
+  expect(driver.client.retry).not.toHaveBeenCalled();
+  act(() => driver.setStatus("reconnecting"));
+  expect(status).toHaveTextContent("Reconnecting prices");
+  expect(retry).toBeDisabled();
+  act(() => driver.setStatus("disconnected"));
+  expect(status).toHaveTextContent("Prices disconnected");
+  expect(retry).toBeEnabled();
+  retry.focus();
+  expect(retry).toHaveFocus();
+  fireEvent.click(retry);
+  fireEvent.click(retry);
+  expect(driver.client.retry).toHaveBeenCalledOnce();
+  expect(retry).toBeDisabled();
+  expect(screen.getByTestId("price-stream-badge")).toHaveTextContent("Live prices");
+});

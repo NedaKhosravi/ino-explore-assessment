@@ -1,4 +1,4 @@
-﻿# Data Model: Feature 04
+# Data Model: Feature 04
 
 ## Ownership
 
@@ -65,4 +65,4 @@ Default retry deadlines after a drop are +1s, +3s, +7s. Default event interval i
 
 ## Feedback model
 
-Local revision, direction (up/down/none), and one cancellable expiry timer. On the first changed event while mounted, compare live price to fallback; after that compare accepted prior/current values. Expire after 1000ms of receipt time, never event timestamp age. Newer equal-price events suppress direction, rapid changes replace the timer, and unmount cancels/invalidates expiry. Mounting a display with a cached live entry establishes the baseline without replaying historical feedback. Changes in product identity establish a new baseline. Feedback never writes the store or Query cache.
+Local revision, direction (up/down/none), and one cancellable expiry timer. On the first changed event while mounted, compare live price to fallback; after that compare accepted prior/current values. Expire after 1000ms of receipt time, never event timestamp age. Newer equal-price events preserve any active cue until its original expiry without restarting its timer and create no cue when inactive, rapid changes replace the timer, and unmount cancels/invalidates expiry. Mounting a display with a cached live entry establishes the baseline without replaying historical feedback. Changes in product identity establish a new baseline. Feedback never writes the store or Query cache.
