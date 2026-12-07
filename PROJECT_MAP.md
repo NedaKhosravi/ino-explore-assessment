@@ -1,5 +1,15 @@
 # Project map
 
+## Virtualized feed specification
+
+| Path | Responsibility |
+| --- | --- |
+| `specs/006-virtualized-feed/spec.md` | Windowed-feed acceptance and preservation guarantees; implementation planned |
+| `specs/006-virtualized-feed/checklists/requirements.md` | Reviewed specification quality |
+
+`.specify/feature.json` selects this feature for downstream Spec Kit commands.
+Virtualization source/test paths will be added during planning and implementation.
+
 ## Offline/PWA additions
 
 | Path | Responsibility |
