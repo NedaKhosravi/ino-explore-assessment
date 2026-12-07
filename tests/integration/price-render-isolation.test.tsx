@@ -1,4 +1,6 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { ThemeProvider } from "@/shared/ui/theme-provider";
+import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import { StrictMode, type ComponentProps } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ExploreFeed, PriceProvider, LivePriceStatus, createPriceStore, createInteractionCoordinator } from "@/features/explore";
@@ -8,7 +10,11 @@ import { priceEvent, priceStreamDriver } from "../helpers/price-stream-driver";
 import { createRenderProbe } from "../helpers/price-render-probes";
 
 const counts = vi.hoisted(() => new Map<string, number>());
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  localStorage.clear();
+  document.documentElement.classList.remove("dark");
+});
 vi.mock("@/features/explore/live-price-status", async importOriginal => {
   const actual = await importOriginal<typeof import("@/features/explore/live-price-status")>();
   return { LivePriceStatus: () => {
@@ -62,10 +68,10 @@ it("renders only matching price boundaries, preserves Query references and detec
   const store = createPriceStore();
   const coordinator = createInteractionCoordinator();
   const { client, Wrapper } = queryWrapper();
-  const view = render(<StrictMode><PriceProvider store={store} client={stream.client}>
+  const view = render(<StrictMode><ThemeProvider><ThemeToggle /><PriceProvider store={store} client={stream.client}>
     <LivePriceStatus />
     <ExploreFeed repository={driver.repository} coordinator={coordinator} />
-  </PriceProvider></StrictMode>, { wrapper: Wrapper });
+  </PriceProvider></ThemeProvider></StrictMode>, { wrapper: Wrapper });
   await waitFor(() => expect(driver.reads.length).toBeGreaterThan(0));
   await act(async () => driver.reads.forEach(read => read.result.resolve(fixture)));
   await waitFor(() => expect(client.isFetching()).toBe(0));
@@ -75,6 +81,15 @@ it("renders only matching price boundaries, preserves Query references and detec
   const probe = createRenderProbe(counts);
   const baseline = probe.baseline();
   const requests = driver.reads.length;
+  const themePriceState = store.getState();
+  for (const dark of [true, false]) {
+    fireEvent.click(screen.getByTestId("theme-toggle"));
+    expect(document.documentElement.classList.contains("dark")).toBe(dark);
+    for (const key of probe.keys()) expect(probe.delta(key, baseline), key).toBe(0);
+    expect(client.getQueryData(feedKey(defaultCriteria))).toBe(before);
+    expect(store.getState()).toBe(themePriceState);
+    expect(driver.reads).toHaveLength(requests);
+  }
   vi.useFakeTimers();
   act(() => stream.emit(priceEvent(a.id, 12345)));
   for (const item of fixture.items.slice(0, 2)) {
@@ -105,10 +120,10 @@ it("renders only matching price boundaries, preserves Query references and detec
   console.info("Strict Mode price evidence", { matchingPriceEvent: eventDelta, matchingPriceExpiry: expiryDelta,
     statusTransition: probe.delta("status", statusBaseline), unrelated: 0, extraReads: driver.reads.length - requests });
   // Positive control: an explicit parent render must be visible to the same counters.
-  view.rerender(<StrictMode><PriceProvider store={store} client={stream.client}>
+  view.rerender(<StrictMode><ThemeProvider><ThemeToggle /><PriceProvider store={store} client={stream.client}>
     <LivePriceStatus />
     <ExploreFeed repository={driver.repository} coordinator={coordinator} emptyState={<p>Positive control</p>} />
-  </PriceProvider></StrictMode>);
+  </PriceProvider></ThemeProvider></StrictMode>);
   expect(probe.delta("list", statusBaseline)).toBeGreaterThan(0);
   view.unmount();
   coordinator.dispose();

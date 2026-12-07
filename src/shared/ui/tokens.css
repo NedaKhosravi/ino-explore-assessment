@@ -13,6 +13,35 @@
   --neutral-bg: #edf0ef;
   --neutral-ink: #505b56;
   --danger: #a52e28;
+  --on-accent: #ffffff;
+  --selected-bg: #202b29;
+  --selected-ink: #ffffff;
+  --like-bg: #fff1f2;
+  --like-ink: #be123c;
+  --like-line: #fda4af;
+}
+
+:root.dark {
+  --surface: #192321;
+  --canvas: #101715;
+  --ink: #edf5f1;
+  --muted: #aabeb5;
+  --line: #40564c;
+  --accent: #94dbbb;
+  --on-accent: #10251c;
+  --focus: #8bc7ff;
+  --success-bg: #163d2b;
+  --success-ink: #a7efc2;
+  --warning-bg: #44351a;
+  --warning-ink: #ffda8b;
+  --neutral-bg: #2b3732;
+  --neutral-ink: #c4d2cb;
+  --danger: #ffa69e;
+  --selected-bg: #c7e9d8;
+  --selected-ink: #15291f;
+  --like-bg: #422530;
+  --like-ink: #ffafc4;
+  --like-line: #ad657b;
 }
 
 @theme inline {
@@ -24,6 +53,12 @@
   --color-accent: var(--accent);
   --color-focus: var(--focus);
   --color-danger: var(--danger);
+  --color-on-accent: var(--on-accent);
+  --color-selected: var(--selected-bg);
+  --color-on-selected: var(--selected-ink);
+  --color-like: var(--like-bg);
+  --color-on-like: var(--like-ink);
+  --color-like-line: var(--like-line);
   --font-sans: Arial, Helvetica, sans-serif;
   --text-label: 0.75rem;
   --text-body: 1rem;

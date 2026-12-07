@@ -16,6 +16,8 @@ Current documentation:
   interaction rendering, unchanged cache references, race protection and browser checks.
 - [Live price isolation](performance/price-render-isolation.md): measured price/status
   render deltas, retained references, reconnect/cleanup and production browser checks.
+- [Dark mode](performance/dark-mode.md): pre-paint initialization, independent theme
+  state, contrast measurements, hydration and render isolation verification.
 
 Supplementary documentation areas:
 

@@ -6,6 +6,7 @@ import type { PriceStreamClient } from "@/data";
 import { createInteractionCoordinator, createPriceStore, PriceProvider, LivePriceStatus, ExploreFeed,
   type ExploreDependencies, type PriceStore } from "@/features/explore";
 import { SearchControls, SearchEmptyState, useSearchCriteria } from "@/features/search";
+import { ThemeToggle } from "@/shared/ui/theme-toggle";
 
 interface ExploreSession extends ExploreDependencies {
   priceStore: PriceStore;
@@ -31,7 +32,7 @@ export function ExploreClient({ create = createSession, header }: { create?: typ
   }, [create]);
   const content = <>
     {header && <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
-      {header}{session && <LivePriceStatus />}
+      {header}<div className="flex items-center gap-3">{session && <LivePriceStatus />}<ThemeToggle /></div>
     </header>}
     <SearchControls {...search} category={search.criteria.category} />
     {session ? <ExploreFeed {...session} criteria={search.criteria}

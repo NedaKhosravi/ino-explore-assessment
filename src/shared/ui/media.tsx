@@ -14,7 +14,7 @@ export function Media({ src, alt, className = "", "data-testid": testId }: Media
   const [failedSource, setFailedSource] = useState<string | null>(null);
   if (failedSource === src) {
     return <div role="img" aria-label={`${alt} — image unavailable`} data-testid={testId}
-      className={`flex items-center justify-center bg-neutral-100 p-3 text-center text-xs text-muted ${className}`}>
+      className={`flex items-center justify-center bg-canvas p-3 text-center text-xs text-muted ${className}`}>
       Image unavailable
     </div>;
   }

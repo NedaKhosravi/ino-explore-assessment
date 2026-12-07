@@ -169,3 +169,20 @@ Before every staging/commit action review git diff including new files and stage
 ## Desktop masonry follow-up
 - [x] Implement responsive parity columns and verify append identity/mobile order without changing state contracts. Suggested commit: feat(ui): stack desktop feed in stable masonry columns.
 - [x] Pass typecheck, lint, test, build and refresh desktop full-feed/interactions screenshots. Suggested commit: docs(ui): record masonry layout verification.
+# Dark mode extension tasks
+
+- [x] DM01 (first): Implement typed theme bootstrap/provider/hook and accessible
+  header toggle. Acceptance: preference precedence, pre-paint class, hydration,
+  persistence and lifecycle tests. Suggested commit: `feat(theme): add persistent accessible theme switching`.
+- [x] DM02 (after DM01): Add semantic dark surfaces and readable semantic states.
+  Acceptance: solid card/input/error surfaces, blurred toolbar, active action and
+  badge contrast in both themes. Suggested commit: `feat(theme): style dark explore surfaces`.
+- [x] DM03 (after DM01/DM02): Verify zero theme-induced feed/price renders and
+  unchanged cache/store references; run typecheck/lint/tests/build, source audit,
+  production browser checks and requested screenshots. Update README/map/evidence.
+  Suggested commit: `test(theme): verify hydration contrast and render isolation`.
+
+Verified 2026-12-07: typecheck, lint, 188 tests across 32 files and production
+build passed. Source audit and diff whitespace checks passed. Production Chrome
+checks and both exact-size screenshots completed; see
+`docs/performance/dark-mode.md`. Changes remain unstaged and uncommitted.
