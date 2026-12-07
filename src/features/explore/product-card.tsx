@@ -22,7 +22,6 @@ export function ProductCard({ product, contentId }: { product: Product; contentI
         <span className="text-xs text-muted">{product.category[0].toUpperCase() + product.category.slice(1)}</span>
         <Badge variant={availability.variant} data-testid={`stock-${contentId}-${product.id}`}>{availability.label}</Badge>
       </div>
-      <p className="text-xs text-muted">ID: <span>{product.id}</span></p>
     </div>
   </section>;
 }

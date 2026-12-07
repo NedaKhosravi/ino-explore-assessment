@@ -13,9 +13,11 @@ export function ProductPrice({ productId, fallbackPrice, currency, contentId }: 
     className="font-semibold tabular-nums text-ink">
     <span>{formatted}</span> <span className="text-xs font-normal text-muted">{currency}</span>
     <span data-testid={`price-change-${contentId}-${productId}`}
-      className="block h-4 text-xs font-normal text-muted">
-      {direction !== 0 && <><span aria-hidden="true">{direction > 0 ? "↑ " : "↓ "}</span>
-        {direction > 0 ? "Price increased" : "Price decreased"}</>}
+      className="block min-h-5 text-xs font-normal">
+      {direction !== 0 && <span className={`inline-flex rounded-full px-2 py-0.5 ${direction > 0
+        ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}`}>
+        <span aria-hidden="true">{direction > 0 ? "↑ " : "↓ "}</span>
+        {direction > 0 ? "Price increased" : "Price dropped"}</span>}
     </span>
   </p>;
 }

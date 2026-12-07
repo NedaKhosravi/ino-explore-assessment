@@ -160,3 +160,9 @@ Run `npm run typecheck`, `npm run lint`, `npm run test`, and `npm run build` at 
 ## Complexity Tracking
 
 No constitution violations. The narrow session coordinator is justified by same-tick mutation guards and read/mutation race protection; it stores synchronization metadata only. New reads may wait for pending actions; loaded content and independent mutations remain usable. Avoid generic event buses, persistence, additional state stores, or speculative shopping features.
+
+## UI polish implementation
+Keep existing hooks, Query transactions, Zustand selectors and memo boundaries intact. Change presentation in existing components; add a shared decorative SVG icon primitive. Enhance the native category select with semantic pressed buttons using the existing onCategory callback. Keep connected retry visually hidden but accessible and disabled. Use a generated SVG video poster and local playback overlay state. Verify existing timing/render suites and focused presentation assertions, then capture desktop/mobile/search/empty/action screenshots.
+
+## Desktop masonry implementation
+Use a hydration-safe useSyncExternalStore media-query subscription in FeedList. The server/mobile snapshot is a sequential stack; desktop renders two flex columns with even/odd indices and stable entity keys. Breakpoint changes may remount cards once as their structural parent changes; appending pages never changes existing parents. Keep FeedItem memo and data dependencies unchanged. Test parity, DOM identity on append, mobile sequence, and media-query cleanup; retain all existing render/race checks. Refresh the full desktop feed and interactions captures with browser geometry checks for 20px vertical gaps.

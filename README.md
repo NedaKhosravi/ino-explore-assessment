@@ -174,12 +174,12 @@ Recorded Chrome/CDP checks at **320px/1280px** verified no overflow/price-induce
 
 ## Demo & Screenshots
 
-Submission media slots are intentionally pending; browser-check evidence is linked above.
+UI polish captures and preserved originals are in [screen-shots/](screen-shots/README.md); browser-check evidence is linked above.
 
 | Asset | Placeholder |
 | --- | --- |
-| Desktop screenshot | _Add the Explore feed with linked products and live status._ |
-| Mobile screenshot | _Add the 320px layout showing price feedback and accessible controls._ |
+| Desktop screenshot | [Desktop feed](screen-shots/01-desktop-feed.png) |
+| Mobile screenshot | [Mobile feed (390px)](screen-shots/03-mobile-feed.png) |
 | Short demo GIF/video | _Show search/filter, optimistic Like/Save and disconnect → retry → recovery._ |
 
 ## Known Limitations & Next Improvements

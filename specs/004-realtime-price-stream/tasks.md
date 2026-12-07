@@ -153,3 +153,7 @@ Constrained fields resolve to canonical definitions rather than duplicated rules
 | [PriceState.prices, .connectionStatus](data-model.md#pricestate-and-actions) | T003 and T006 explicitly cite each field |
 
 **Generation summary**: 28 verified tasks: setup 2, foundation 6, US1 8, US2 5, US3 3, polish 4. Every task has a sequential ID, exact paths, acceptance and an explicit phase/task prerequisite. `[P]` marks only the peer groups listed above. Task generation establishes readiness; it does not establish implementation or render evidence.
+
+## UI polish follow-up
+- [x] Polish existing UI presentation and compatible controls; verify updated visible-ID and price-copy assertions plus category pills. Suggested commit: feat(ui): polish Explore controls and cards.
+- [x] Pass typecheck, lint, test and build; recapture six screen-shots and review mobile/desktop layouts. Suggested commit: docs(ui): record polish verification and screenshots.

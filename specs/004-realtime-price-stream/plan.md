@@ -142,3 +142,6 @@ Use test-only wrappers that execute the actual FeedList, FeedItem, ProductCard a
 ## Complexity Tracking
 
 No constitution violations or exceptions. The read-only empty fallback preserves standalone card reuse; it is not an active global session or second state owner. Design and implementation are complete; verification is recorded in quickstart.md and docs/performance/price-render-isolation.md.
+
+## UI polish implementation
+Keep existing hooks, Query transactions, Zustand selectors and memo boundaries intact. Change presentation in existing components; add a shared decorative SVG icon primitive. Enhance the native category select with semantic pressed buttons using the existing onCategory callback. Keep connected retry visually hidden but accessible and disabled. Use a generated SVG video poster and local playback overlay state. Verify existing timing/render suites and focused presentation assertions, then capture desktop/mobile/search/empty/action screenshots.
