@@ -65,7 +65,8 @@
 |   |-- features/             # Planned supplementary feature explanations
 |   `-- performance/
 |       |-- data-reference-stability.md # Verified domain-reference evidence
-|       `-- explore-reference-stability.md # Verified interaction render evidence
+|       |-- explore-reference-stability.md # Verified interaction render evidence
+|       `-- price-render-isolation.md # Planned measured price/render/lifecycle evidence
 |-- specs/                    # Canonical feature artifacts
 |   |-- 001-data-layer-and-mock-api/
 |   |   |-- spec.md           # Data contracts, seeds, mock API, stream adapter
@@ -96,7 +97,12 @@
 |   |   `-- tasks.md          # Story-ordered search implementation and acceptance gates
 |   `-- 004-realtime-price-stream/
 |       |-- spec.md           # Live prices, render isolation and connection lifecycle
-|       `-- checklists/requirements.md # Reviewed specification quality
+|       |-- checklists/requirements.md # Reviewed specification quality
+|       |-- plan.md           # Session store, selector boundaries and lifecycle design
+|       |-- research.md       # Verified interfaces, alternatives and lifecycle traps
+|       |-- data-model.md     # Price ordering, validation and state transitions
+|       |-- contracts/live-prices.md # Planned public composition and UI contracts
+|       `-- quickstart.md     # Planned deterministic and browser validation scenarios
 |-- src/
 |   |-- app/
 |   |   |-- layout.tsx        # Root HTML, metadata, provider composition
@@ -115,6 +121,14 @@
 |   |   |   |-- content-media.tsx # Lazy image/video and failure alternatives
 |   |   |   |-- product-card.tsx # Complete linked product and stock badges
 |   |   |   |-- product-price.tsx # Independently replaceable fallback price
+|   |   |   |-- price-types.ts # Planned live entry/state/context contracts
+|   |   |   |-- price-event.ts # Planned unknown-event validation and timestamp conversion
+|   |   |   |-- price-store.ts # Planned session-scoped vanilla Zustand store
+|   |   |   |-- price-stream-binding.ts # Planned guarded paired subscriptions and cleanup
+|   |   |   |-- price-provider.tsx # Planned stable context and binding effect
+|   |   |   |-- use-product-live-price.ts # Planned per-product atomic selector
+|   |   |   |-- use-price-feedback.ts # Planned local direction/expiry lifecycle
+|   |   |   |-- live-price-status.tsx # Planned status-only header badge and retry
 |   |   |   |-- content-actions.tsx # Scoped Like/Save and retry controls
 |   |   |   |-- feed-status.tsx # Loading/error/retry/terminal presentations
 |   |   |   |-- feed-cache.ts # Stable projections and immutable field patches
@@ -174,12 +188,17 @@
     |   |-- explore-interactions.test.tsx # Optimistic action/concurrency/race tests
     |   |-- explore-stability.test.tsx # Strict Mode render/reference evidence
     |   |-- search-and-url-sync.test.tsx # Search/category/URL integration
+    |   |-- realtime-prices.test.tsx # Planned fallback/live/interaction integration
+    |   |-- price-render-isolation.test.tsx # Planned actual boundary render/reference proof
+    |   |-- price-lifecycle.test.tsx # Planned retry, Strict Mode and cleanup tests
     |   |-- search-navigation.test.tsx # Delayed acknowledgements, history and cleanup
     |   `-- search-races.test.tsx # Ignored cancellation and stale initial/page responses
     |-- helpers/data-contract-suite.ts # Reusable interface assertions
     |-- helpers/explore-driver.tsx # Controlled repositories, promises and Query setup
     |-- helpers/intersection-observer.ts # Controlled observer fixture
     |-- helpers/navigation-driver.tsx # Delayed Next navigation harness
+    |-- helpers/price-stream-driver.ts # Planned controlled client and captured callbacks
+    |-- helpers/price-render-probes.tsx # Planned test-only real-boundary instrumentation
     |-- unit/search/          # Search unit suites
     |   |-- search-params.test.ts # Parsing, normalization and URL preservation
     |   |-- search-controls.test.tsx # Accessibility, IDs and disabled behavior
@@ -189,6 +208,10 @@
     |   `-- media.test.tsx    # Lazy images, alternatives and error reset
     |-- unit/explore/
     |   |-- product-card.test.tsx # All fields, stock, price and media fallback
+    |   |-- price-store.test.ts # Planned event ordering, validation and references
+    |   |-- price-stream-binding.test.ts # Planned registration and stale-callback guards
+    |   |-- price-feedback.test.tsx # Planned direction, expiry and cleanup
+    |   |-- live-price-status.test.tsx # Planned header status and retry accessibility
     |   |-- feed-cache.test.ts # Deduplication, patch isolation and references
     |   `-- interaction-coordinator.test.ts # Guard, revision and cleanup cases
     |-- unit/data/            # Data unit suites
