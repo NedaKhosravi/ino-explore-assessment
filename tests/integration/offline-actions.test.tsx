@@ -6,9 +6,12 @@ import { pages, queryWrapper, scriptedRepository } from "../helpers/explore-driv
 import { resetOnline, setOnline } from "../helpers/connectivity";
 import { ControlledObserver } from "../helpers/intersection-observer";
 
-afterEach(() => { resetOnline(); vi.unstubAllGlobals(); });
+import { feedGeometry } from "../helpers/feed-geometry";
+let geometry: ReturnType<typeof feedGeometry> | undefined;
+afterEach(() => { resetOnline(); geometry?.restore(); geometry = undefined; vi.unstubAllGlobals(); });
 
-it("retains loaded data and guards both actions and observer/manual pagination offline", async () => {
+it.each([false, true])("guards actions and pagination offline with measured windowing=%s", async measured => {
+  if (measured) geometry = feedGeometry(390, 844);
   const { first } = await pages();
   const driver = scriptedRepository();
   const { client, Wrapper } = queryWrapper();
@@ -34,6 +37,10 @@ it("retains loaded data and guards both actions and observer/manual pagination o
   expect(driver.saves).toHaveLength(0);
   expect(driver.reads).toHaveLength(1);
   expect(client.getQueryData(feedKey(defaultCriteria))).toBe(data);
+  if (geometry) {
+    geometry.scroll(18000); geometry.scroll(0);
+    expect(screen.getByTestId("like-" + first.items[0].id)).toBeDisabled();
+  }
   act(() => setOnline(true));
   expect(screen.getByTestId(`like-${first.items[0].id}`)).toBeEnabled();
   expect(screen.getByTestId(`save-${first.items[0].id}`)).toBeEnabled();

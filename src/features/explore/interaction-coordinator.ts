@@ -1,6 +1,9 @@
+import { createActionFeedbackStore } from "./action-feedback-store";
+
 type Listener = () => void;
 
 export function createInteractionCoordinator() {
+  const feedback = createActionFeedbackStore();
   const locks = new Set<string>();
   const listeners = new Map<string, Set<Listener>>();
   const idleListeners = new Set<Listener>();
@@ -11,6 +14,7 @@ export function createInteractionCoordinator() {
   const notify = (key: string) => listeners.get(key)?.forEach(listener => listener());
 
   return {
+    feedback,
     get revision() { return revision; },
     get waiterCount() { return waiters.size; },
     get pending() { return locks.size > 0; },
@@ -18,6 +22,7 @@ export function createInteractionCoordinator() {
     acquire(key: string): Listener | null {
       if (disposed || locks.has(key)) return null;
       locks.add(key);
+      feedback.set(key, false);
       revision++;
       notify(key);
       let released = false;
@@ -61,6 +66,7 @@ export function createInteractionCoordinator() {
     },
     dispose() {
       disposed = true;
+      feedback.dispose();
       [...waiters].forEach(waiter => waiter.reject());
       listeners.clear();
       idleListeners.clear();

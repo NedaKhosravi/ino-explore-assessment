@@ -1,10 +1,12 @@
 import { test, expect } from "./fixtures";
-import { feedItems, openExplore } from "./helpers";
+import { openExplore } from "./helpers";
+
+import { expectLoaded, scrollWindow } from "./window-helpers";
 
 test("pauses actions/prices offline and recovers without discarding loaded content", async ({ page, context }) => {
   await openExplore(page);
   const first = page.getByTestId("content-content-001");
-  const item = await first.elementHandle();
+  const originalCaption = await first.locator("p").first().innerText();
   await context.setOffline(true);
   await expect(page.getByTestId("offline-banner")).toBeVisible();
   await expect(page.getByTestId("offline-banner")).toHaveAttribute("role", "status");
@@ -14,15 +16,15 @@ test("pauses actions/prices offline and recovers without discarding loaded conte
   await expect(page.getByTestId("price-stream-badge")).toHaveText("Prices disconnected");
   await page.getByTestId("feed-load-more").scrollIntoViewIfNeeded();
   await expect(page.getByTestId("feed-load-more")).toBeDisabled();
-  await expect(feedItems(page)).toHaveCount(20);
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await expectLoaded(page, 20);
+  await scrollWindow(page, 0);
   await context.setOffline(false);
   await expect(page.getByTestId("online-banner")).toHaveText(/Back online/);
   await expect(page.getByTestId("offline-banner")).toHaveCount(0);
   await expect(page.getByTestId("price-stream-badge")).toHaveText("Live prices");
   await expect(page.getByTestId("like-content-001")).toBeEnabled();
   await expect(page.getByTestId("save-content-001")).toBeEnabled();
-  expect(await item?.evaluate(node => node.isConnected)).toBe(true);
+  await expect(first.locator("p").first()).toHaveText(originalCaption);
   await expect(page.getByTestId("online-banner")).toHaveCount(0);
 });
 

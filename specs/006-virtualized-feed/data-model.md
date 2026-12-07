@@ -17,7 +17,7 @@ No domain, repository, cursor, PriceUpdate, URL parameter, or persistent schema 
 | Measured item | content ID, column/local/global index, finite nonnegative start, positive height | Content ID key; width-specific measurement; gap applied exactly once. |
 | Rendering range | ordinary measured IDs plus zero/one pinned ID | Unique IDs sorted by global index; subset of current rows; no obsolete criteria IDs. |
 | Column extent | finite nonnegative total height | Feed extent is max active totals, independent of which cards are mounted. |
-| Anchor | content ID, prior viewport top, geometry generation, user-scroll revision | At most one active anchor and correction frame; invalidated on criteria/viewport/user-scroll transitions. |
+| Anchor | content ID, prior viewport top, geometry generation, user-scroll revision | At most one active anchor and correction per committed layout; invalidated on criteria/viewport/user-scroll transitions. No application correction frame is queued. |
 | Focus transfer | target content ID, forward/backward edge, request generation | One pending transfer; complete in layout or cancel safely if target disappears. |
 | Action failure feedback | readonly error flags keyed by content ID/action | New session-scoped vanilla Zustand store. Stable boolean selector per key; no counts/entities/pending duplication. |
 
@@ -43,3 +43,7 @@ No domain, repository, cursor, PriceUpdate, URL parameter, or persistent schema 
 ## No-op and reference rules
 
 Unchanged failure writes preserve store root; another key's update preserves selected booleans. Geometry never rewrites FeedRows or product objects. Price updates never change Query pages or geometry subscriptions. A real dimension change may trigger measurement, but price presentation continues reserving layout space so an ordinary price event does not invalidate feed geometry.
+
+## Implementation representation
+
+Generation is represented by criteria-key component lifetime, width and scroll snapshots, plus active-effect cleanup guards; it is not duplicated as a global counter. Geometry also records hydration readiness. The anchor uses one layout effect after React batches measurements, avoiding an extra application timer/frame. Both preserve the invalidation and cleanup rules above.

@@ -1,6 +1,6 @@
 # Validation Guide: Virtualized Explore Feed
 
-This guide specifies checks for implementation. Except for the baseline explicitly recorded below, outcomes are pending; no virtualized source or tests exist yet.
+This guide describes the implemented feature and its validation. Current outcomes are recorded below; the earlier planning baseline remains historical.
 
 ## Prerequisites and commands
 
@@ -19,11 +19,11 @@ npm run start
 
 If using bundled Chromium separately, follow README browser installation instructions; the required acceptance run uses Chrome. Start production only after the build succeeds, on a free port; do not run two servers on port 3000. Existing Playwright configuration manages its dev server. Use production start for a separate offline-worker/hydration smoke check; worker registration remains production-only.
 
-The implementation task adds the pinned virtualizer dependency and updates package-lock first; npm ci above applies once those changes are committed. Do not add a dependency merely to run this planning guide.
+The pinned virtualizer dependency is included in package.json/package-lock.json. No manual configuration or backend is needed.
 
 ## Deterministic scenarios
 
-Run focused suites as they are implemented, then the whole required suite. Tests below are planned paths.
+Run focused suites as they are implemented, then the whole required suite. Tests below are implemented paths; layout and pagination cases are split into additional suites mapped in PROJECT_MAP.md.
 
 | Scenario | Verification | Expected result |
 | --- | --- | --- |
@@ -50,8 +50,23 @@ Use the default 36-post production UI for genuine card/media layout. Supplement 
 
 Before staging/committing review all tracked, staged and new files. Confirm every source file is at most 199 physical lines, zero explicit any types and zero lint suppression comments. Run required typecheck/lint/tests for each commit; build before delivery/push and do not bypass Husky.
 
-Record exact commands, counts, viewport/fixture dimensions, settled mounted maxima, anchor deltas, render deltas, unchanged references and cleanup counts in planned `docs/performance/feed-virtualization.md`. Update README Performance/Known Limitations and PROJECT_MAP after verified implementation. Explain fallback rendering, focused-card exception, retained Query/geometry memory, and local media remount behavior. Document tool assistance and actual review without claiming human review.
+Record exact commands, counts, viewport/fixture dimensions, settled mounted maxima, anchor deltas, render deltas, unchanged references and cleanup counts in `docs/performance/feed-virtualization.md`. Update README Performance/Known Limitations and PROJECT_MAP after verified implementation. Explain fallback rendering, focused-card exception, retained Query/geometry memory, and local media remount behavior. Document tool assistance and actual review without claiming human review.
 
 ## Actual planning baseline
 
 Before specification commit `f53612d`, this turn ran `npm run typecheck` (pass), `npm run lint` (pass), and `npm run test` (203 tests / 38 files pass, 38.56s). No source changed. E2E 16-test count is the prior README record, not a fresh run; build and browser virtualization evidence remain pending implementation.
+
+## Implementation verification (2026-12-08)
+
+Candidate: `feat/virtualized-feed`, working-tree implementation based on `1a96bb9`. Source implementation and documentation remain reviewable in the working tree; no new implementation commit is implied.
+
+- Dependency installation: exact React Virtual 3.14.32 / virtual-core 3.19.17; existing framework versions retained.
+- DOM fixture sweep: mobile 36/360 both peak 8, desktop 36/360 both peak 16; every fixture ID reached and reverse traversal restores early cards. The measured path uses the real virtualizer.
+- New suites cover responsive fallback/hydration, dynamic geometry/append/anchor/resize/Strict Mode, pagination/criteria races, focus, offscreen mutation failure/retry/success and concurrency, hidden prices and subscription cleanup.
+- Existing real render/reference probes run in both fallback and measured modes; zero unrelated price/action renders and unchanged Query/live-entry references pass. Offline guards also run in both modes.
+- Chrome full suite: 20/20 pass in 38.7s, including all 16 prior journeys. The four added cases test actual default-feed traversal/parity and controlled delayed-height anchoring/keyboard handoff on desktop and mobile.
+- Production build: passes with static `/`, `/_not-found`, `/manifest.webmanifest` output. Production Chrome smoke at 1280×800 and 390×844: 8/4 initial mounted cards; worker control after normal reload, 13 cached shell/static assets, offline action/stream pause, offline reload document and online recovery; no runtime/hydration errors. Disabling ResizeObserver retains 20-card responsive desktop parity/mobile fallback. Smoke tooling was temporary and ignored; the port-3100 server was stopped.
+- Source hygiene: all source files under `src/` remain below 200 physical lines; strict typing and lint reject explicit any/lint-disable constructs. All new suites/helpers also stay below 200 lines. Pre-existing unrelated test files outside src retain their existing sizes.
+- Final delivery gate: npm run typecheck and npm run lint passed; npm run test passed 228 tests in 47 files (68.97s); npm run build passed optimized compilation, TypeScript and prerendering. The final source maximum is 127 physical lines; git diff --check and prohibited-construct scans passed.
+
+Implementation representation refinements: criteria component lifetime, width/scroll snapshots and active-effect guards provide generation invalidation; a single layout effect after React measurement batching replaces the proposed extra correction frame. Responsive fallback and exact width corrections were explicitly approved before implementation. The one-time fallback-to-positioned transition may remount card instances but never their session mutation/feedback/price owners.

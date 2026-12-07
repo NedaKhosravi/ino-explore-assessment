@@ -53,12 +53,12 @@ specs/006-virtualized-feed/
   data-model.md
   contracts/windowed-feed.md
   quickstart.md
-  tasks.md                       # Future speckit-tasks output
+  tasks.md                       # Verified implementation tasks
 ```
 
 ### Source Code (repository root)
 
-All new paths below are planned, not implemented.
+Paths below are implemented; verification is recorded in quickstart.md. Additional layout/pagination suites and the browser traversal helper are mapped in PROJECT_MAP.md.
 
 ```text
 src/features/explore/
@@ -103,15 +103,15 @@ Call two window hooks unconditionally to obey hook rules: desktop partition by f
 
 Compute list origin as `getBoundingClientRect().top + scrollY`. Refresh on preceding layout changes (including offline banner), container width and viewport changes with scoped observers; remove every observer/listener/frame on cleanup. `scrollMargin` uses this origin; position each measured wrapper at `virtualItem.start - scrollMargin`. Wrapper `data-index` is column-local; ref measurement routes to the owning virtualizer. Parent extent is max column total size, excluding document origin. Do not mix `resizeItem` and `measureElement` for the same item.
 
-Merge both ranges into global-index order beneath one semantic list, with `aria-posinset` and loaded `aria-setsize`. Absolute wrappers use half-width minus the 20px gutter on desktop and full width on mobile. Stable content-ID keys preserve mounted FeedItem instances across append and window changes. Geometry never enters FeedItem props. Existing child-column implementation assertions become visual parity/identity assertions.
+Merge both ranges into global-index order beneath one semantic list, with `aria-posinset` and loaded `aria-setsize`. Each desktop column uses columnWidth = (listWidth - 20) / 2 pixels; column zero is positioned at left = 0 and column one at left = columnWidth + 20. Mobile uses full listWidth and left = 0. Stable content-ID keys preserve mounted FeedItem instances across append and window changes. Geometry never enters FeedItem props. Existing child-column implementation assertions become visual parity/identity assertions.
 
-Server and initial client render the same sequential non-windowed markup using stable wrappers. Activate positioning/windowing only after mount with positive list width, positive measured item heights, viewport geometry, and working measurement support; checking innerHeight alone is insufficient in jsdom. Without support retain readable fallback. Never suppress new hydration warnings. Use React adapter `useFlushSync: false` if supported by the locked version; do not enable direct DOM mutation mode.
+Server and initial client render the same responsive non-virtualized fallback: two independent desktop parity columns (index % 2 === 0 / index % 2 === 1), and one sequential mobile stack. CSS selects the visible column arrangement without duplicate card trees; matching hydration markup is mandatory. Activate positioning/windowing only after mount with positive list width, positive measured item heights, viewport geometry, and working measurement support; checking innerHeight alone is insufficient in jsdom. Without support retain readable fallback. Never suppress new hydration warnings. Use React adapter `useFlushSync: false` if supported by the locked version; do not enable direct DOM mutation mode.
 
 ### One correction owner
 
-Disable automatic size-change scroll adjustment in both virtualizer instances and browser scroll anchoring on the positioned list. Maintain one visible content-ID anchor and last committed viewport top. Before geometry invalidation preserve that snapshot; after both measurements and layout commit, compute its new top and apply one non-animated window scroll correction for that geometry revision. Refresh the snapshot after correction; ignore self-generated scroll notifications as a new user anchor. Coalesce resize notifications into one owned frame and never correct twice for one revision.
+Disable automatic size-change scroll adjustment in both virtualizer instances and browser scroll anchoring on the positioned list. Maintain one visible content-ID anchor and last committed viewport top. Before geometry invalidation preserve that snapshot; after both measurements and layout commit, compute its new top and apply one non-animated window scroll correction for that geometry revision. Refresh the snapshot after correction; ignore self-generated scroll notifications as a new user anchor. React batches ResizeObserver notifications; one shared layout effect corrects after each committed geometry revision. No additional application frame/timer is scheduled, and refreshing the baseline prevents duplicate corrections.
 
-Do not correct on explicit user scroll, criteria changes or viewport/breakpoint changes. A generation token invalidates queued corrections on those transitions. Width changes invalidate width-dependent height caches. Append keeps ID measurements and column membership. Validate this policy in Chrome against the 2px target; do not assume two default virtualizer policies compose correctly.
+Do not correct on explicit user scroll, criteria changes or viewport/breakpoint changes. Criteria-key remounts and width/user-scroll snapshots invalidate incompatible corrections; active-effect guards reject disposed observation callbacks. Width changes invalidate width-dependent height caches. Append keeps ID measurements and column membership. Validate this policy in Chrome against the 2px target; do not assume two default virtualizer policies compose correctly.
 
 ### Focus and criteria
 
@@ -129,7 +129,7 @@ Keep promise completion and release outside per-observer callbacks so offscreen 
 
 Follow [quickstart.md](quickstart.md) and [UI contract](contracts/windowed-feed.md). Add real geometry tests without mocking away the virtualizer itself, plus ordinary zero-layout fallback tests. Use render probes around real boundaries at a settled, stationary viewport. Distinguish expected scrolling mounts/renders from prohibited price/action render deltas. Memoization remains limited to existing FeedItem identity and stable virtualizer subscription/key callbacks; any additional memo requires measured evidence.
 
-Acceptance maps: FR-001–003/SC-001–002 geometry and Chrome traversal; FR-004/008/SC-003 pagination/criteria; FR-005/009/SC-005 focus/hydration; FR-006–007/SC-004 action/price remount and probes; FR-010/SC-005 theme/offline regressions; FR-011–012/SC-006 full gates and delivery records. Update README and PROJECT_MAP only with verified implementation/evidence. No implementation or tasks are produced by this planning phase.
+Acceptance maps: FR-001–003/SC-001–002 geometry and Chrome traversal; FR-004/008/SC-003 pagination/criteria; FR-005/009/SC-005 focus/hydration; FR-006–007/SC-004 action/price remount and probes; FR-010/SC-005 theme/offline regressions; FR-011–012/SC-006 full gates and delivery records. Update README and PROJECT_MAP only with verified implementation/evidence. Implementation and task outcomes are tracked separately in tasks.md and quickstart.md.
 
 ## Complexity Tracking
 

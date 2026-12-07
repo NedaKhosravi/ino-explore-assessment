@@ -2,7 +2,7 @@
 
 Discover creator posts and linked products, Like/Save with optimistic rollback, search/filter through shareable URLs, and receive live prices without re-rendering the feed.
 
-**Delivered:** 36 posts, 30 products, 8 creators; responsive pagination and recovery states; accessible controls; isolated prices and bounded reconnects; persistent, hydration-safe Dark Mode; offline-aware controls and installable PWA metadata. Offline/PWA verification is recorded below; earlier verification records retain their historical counts.
+**Delivered:** 36 posts, 30 products, 8 creators; windowed responsive masonry, pagination and recovery states; accessible controls; isolated prices and bounded reconnects; persistent, hydration-safe Dark Mode; offline-aware controls and installable PWA metadata. Offline/PWA verification is recorded below; earlier verification records retain their historical counts.
 
 ## Quick Start — Zero Config
 
@@ -161,7 +161,15 @@ Tests also prove unchanged Query/entry references, **zero extra reads**, and a w
 | Lazy media | Images load lazily with reserved dimensions/fallbacks; video uses `preload="none"`. Next Image is unoptimized for remote fixtures. |
 | Cancellation/guards | Abort obsolete reads, reject late results, prevent duplicate pages and retain content on continuation errors |
 
-No blanket card/primitive memoization; linear scans suit 36 posts. See [interaction](docs/performance/explore-reference-stability.md) and [data-reference](docs/performance/data-reference-stability.md) evidence.
+Window virtualization bounds mounted cards during long scrolling; Query pages remain cached. No blanket card/primitive memoization is used. See [interaction](docs/performance/explore-reference-stability.md) and [data-reference](docs/performance/data-reference-stability.md) evidence.
+
+### Windowed Explore feed
+
+The feed uses dynamically measured browser-window virtualization with fixed even/odd desktop columns and a single mobile sequence. A 20px gutter gives each desktop column `(listWidth - 20) / 2` width. Finite overscan, stable content keys and one reading-anchor correction owner keep append/height changes predictable. Pagination controls stay after the full virtual extent; criteria resets retain existing URL behavior.
+
+With 400–1200px fixture heights, full 36/360-card traversals peaked at **8 mounted cards on 390×844 mobile** and **16 on 1280×800 desktop**, below the 24-card target. One focused offscreen card may remain mounted. Chrome covers actual scrolling, parity, height changes and keyboard handoff. Price/action isolation tests also run with real measured windowing; unchanged cache/entry references and zero unrelated render deltas remain enforced.
+
+SSR/initial hydration and unavailable measurements retain a responsive nonvirtualized fallback. Action failures now live in a session-owned, key-scoped Zustand feedback store so recycling cannot lose retry feedback; locks and Query patches keep their existing owners. Stream lifetime remains independent of cards. See [design and measured evidence](docs/performance/feed-virtualization.md) and [implementation tasks](specs/006-virtualized-feed/tasks.md).
 
 ## Testing & Verification
 
@@ -338,7 +346,7 @@ UI polish captures and preserved originals are in [screen-shots/](screen-shots/R
 
 - **Mock transport:** add HTTP/WebSocket adapters with authentication, error mapping and observability. Checkout, persistence and future commerce features remain outside scope.
 - **Test concurrency:** Vitest defaults to two workers to reduce timing contention. Keep fixtures deterministic and profile CI capacity before increasing concurrency.
-- **Virtualization:** profile larger datasets, then preserve IDs, keyboard/focus and atomic prices when adding a virtualizer.
+- **Virtualization:** implemented and measured at 36/360 cards; it bounds DOM work, not cached Query pages or geometry metadata. Missing measurement support uses a readable unwindowed fallback; one focused card may be retained. Initial activation can remount fallback cards, and local video playback/expired price cues do not persist across recycling.
 - **Playwright E2E:** Chromium desktop/mobile journeys are included; cross-browser coverage, video playback and browser-level failure injection remain future extensions. Vitest covers deterministic failure/lifecycle cases.
 - **Offline persistence:** loaded feed data stays in memory; offline launches show a static fallback. Persistent feed/media caches and queued writes remain outside scope. Connectivity uses the browser's network hint; an unreachable backend while online follows existing error/retry behavior.
 - **Media/audits:** configure production CDN/image optimization. No screen-reader audit, timing benchmark, clean-clone validation or coverage percentage is claimed.
@@ -352,3 +360,19 @@ Recorded verification was agent-run: automated checks, browser interactions and 
 Codex also prepared the Playwright configuration, browser fixtures/journeys,
 Spec Kit acceptance extension and E2E documentation. No human browser review
 or commit is implied by these additions.
+
+### Virtualized-feed verification (2026-12-08)
+
+On `feat/virtualized-feed`, working-tree implementation based on `1a96bb9`:
+
+| Command/check | Outcome |
+| --- | --- |
+| `npm run typecheck` | Passed |
+| `npm run lint` | Passed |
+| `npm run test` | Passed, 228 tests / 47 files in 68.97s |
+| `PLAYWRIGHT_CHANNEL=chrome` then `npm run test:e2e` | Passed, 20 tests in 38.7s; all 16 existing journeys retained |
+| `npm run build` | Passed, optimized production routes generated |
+| Production Chrome, `npm run start -- --port 3100` | Both viewports passed worker/offline/recovery and responsive no-measurement fallback checks; zero runtime/hydration errors |
+| Source hygiene | All `src/` files below 200 physical lines; no explicit any types or lint suppression comments |
+
+Earlier counts in this README describe their historical milestones. [Current evidence](docs/performance/feed-virtualization.md) and [validation record](specs/006-virtualized-feed/quickstart.md) distinguish measured-path tests from safe fallback coverage. Codex performed implementation, review and agent-run checks; no independent human review is claimed.

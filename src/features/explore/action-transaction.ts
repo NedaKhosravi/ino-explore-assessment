@@ -2,9 +2,10 @@ import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { captureFields, optimisticPatch, patchFeed, restoreFields, type PriorField } from "./feed-cache";
 import { feedPrefix, type ContentAction, type ExploreDependencies, type FeedData } from "./types";
 
-export async function executeAction({ repository }: ExploreDependencies, client: QueryClient,
+export async function executeAction({ repository, coordinator }: ExploreDependencies, client: QueryClient,
   contentId: string, action: ContentAction, release: () => void) {
   const snapshots: { key: QueryKey; fields: PriorField[] }[] = [];
+  const feedbackKey = `${contentId}:${action}`;
   try {
     // Keep current patched data when cancelling a read started during an independent action.
     await client.cancelQueries({ queryKey: feedPrefix }, { revert: false });
@@ -24,10 +25,12 @@ export async function executeAction({ repository }: ExploreDependencies, client:
       throw new Error("Interaction response did not match the request");
     }
     client.setQueriesData<FeedData>({ queryKey: feedPrefix }, data => data ? patchFeed(data, result) : data);
+    coordinator.feedback.set(feedbackKey, false);
   } catch (error: unknown) {
     for (const snapshot of snapshots) {
       client.setQueryData<FeedData>(snapshot.key, data => data ? restoreFields(data, snapshot.fields) : data);
     }
+    coordinator.feedback.set(feedbackKey, true);
     throw error;
   } finally { release(); }
 }

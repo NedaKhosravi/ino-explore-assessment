@@ -10,8 +10,11 @@ import { priceEvent, priceStreamDriver } from "../helpers/price-stream-driver";
 import { createRenderProbe } from "../helpers/price-render-probes";
 import { resetOnline, setOnline } from "../helpers/connectivity";
 
+import { feedGeometry } from "../helpers/feed-geometry";
+let geometry: ReturnType<typeof feedGeometry> | undefined;
 const counts = vi.hoisted(() => new Map<string, number>());
 afterEach(() => {
+  geometry?.restore(); geometry = undefined;
   resetOnline();
   vi.useRealTimers();
   localStorage.clear();
@@ -59,7 +62,8 @@ vi.mock("@/features/explore/product-price", async importOriginal => {
   } };
 });
 
-it("renders only matching price boundaries, preserves Query references and detects real parent renders", async () => {
+it.each([false, true])("renders only matching price boundaries with measured windowing=%s", async measured => {
+  if (measured) geometry = feedGeometry(1280, 800);
   counts.clear();
   const { first } = await pages();
   const [a, b] = Object.values(first.products);

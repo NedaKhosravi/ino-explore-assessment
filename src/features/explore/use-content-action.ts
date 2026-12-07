@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { useStore } from "zustand";
 import type { ContentAction, ExploreDependencies } from "./types";
 import { executeAction } from "./action-transaction";
 import { isOnline, useOnlineStatus } from "@/shared/use-online-status";
@@ -12,7 +13,7 @@ export function useContentAction(dependencies: ExploreDependencies, contentId: s
   const client = useQueryClient();
   const key = `${contentId}:${action}`;
   const mounted = useRef(false);
-  const [error, setError] = useState(false);
+  const error = useStore(coordinator.feedback.store, state => Boolean(state[key]));
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   // Subscribe only to this action's lock; stable callbacks avoid resubscribing on each count update.
   const subscribe = useCallback((listener: () => void) => coordinator.subscribe(key, listener), [coordinator, key]);
@@ -28,10 +29,9 @@ export function useContentAction(dependencies: ExploreDependencies, contentId: s
     if (!isOnline()) return;
     const release = coordinator.acquire(key);
     if (!release) return;
-    setError(false);
     void mutation.mutateAsync(release).then(() => {
       if (mounted.current && focusTarget?.isConnected) focusTarget.focus();
-    }, () => { if (mounted.current) setError(true); });
+    }, () => {});
   }
   return { pending, error, run, online };
 }

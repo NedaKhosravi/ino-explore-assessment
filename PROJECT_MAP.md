@@ -1,22 +1,22 @@
 # Project map
 
-## Virtualized feed specification
+## Virtualized feed
 
 | Path | Responsibility |
 | --- | --- |
-| `specs/006-virtualized-feed/spec.md` | Windowed-feed acceptance and preservation guarantees; implementation planned |
+| `specs/006-virtualized-feed/spec.md` | Windowed-feed acceptance and preserved guarantees |
 | `specs/006-virtualized-feed/checklists/requirements.md` | Reviewed specification quality |
 | `specs/006-virtualized-feed/plan.md` | Architecture, state boundaries and implementation gates |
 | `specs/006-virtualized-feed/research.md` | Verified virtualizer guidance and design decisions |
 | `specs/006-virtualized-feed/data-model.md` | Geometry, focus and transient action-feedback lifecycles |
 | `specs/006-virtualized-feed/contracts/windowed-feed.md` | UI compatibility, internal boundaries and lifecycle contract |
-| `specs/006-virtualized-feed/quickstart.md` | Planned deterministic/browser validation and actual baseline |
+| `specs/006-virtualized-feed/quickstart.md` | Deterministic/browser validation guide and recorded outcomes |
 | `specs/006-virtualized-feed/tasks.md` | Dependency-ordered implementation tasks, acceptance checkpoints and commit groups |
 
 `.specify/feature.json` selects this feature for downstream Spec Kit commands.
-The following paths are planned, not implemented:
+The following paths implement and verify measured window scrolling:
 
-| Path | Planned responsibility |
+| Path | Responsibility |
 | --- | --- |
 | `src/features/explore/feed-window-types.ts` | Typed geometry, range and focus contracts |
 | `src/features/explore/feed-window-layout.ts` | Parity mapping, range union and total extent |
@@ -33,9 +33,12 @@ The following paths are planned, not implemented:
 | `tests/integration/virtualized-feed-isolation.test.tsx` | Real render/reference isolation on measured path |
 | `tests/integration/virtualized-feed-hydration.test.tsx` | Matching hydration and readable no-layout fallback |
 | `e2e/virtualized-feed.spec.ts` | Actual Chrome scrolling and layout verification |
-| `docs/performance/feed-virtualization.md` | Future measured DOM, anchor and isolation evidence |
+| `e2e/window-helpers.ts` | Traversal, loaded-count and window-scroll browser helpers |
+| `tests/integration/virtualized-feed-layout.test.tsx` | Measured append, anchor, resize and Strict Mode teardown |
+| `tests/integration/virtualized-feed-pagination.test.tsx` | Measured continuation, offline guards and obsolete criteria |
+| `docs/performance/feed-virtualization.md` | Measured DOM, anchor and isolation evidence |
 
-Existing files to extend and verification gates are listed in the feature plan.
+Existing integration points and verification gates are listed in the feature plan.
 
 ## Offline/PWA additions
 
@@ -157,7 +160,7 @@ and Apple metadata. The existing tree below describes the remaining paths.
 |   |   |   |-- types.ts      # Criteria, cache, action and dependency contracts
 |   |   |   |-- explore-feed.tsx # Criteria preparation gate and empty-state slot
 |   |   |   |-- explore-feed-results.tsx # Query/results consumer and focus targets
-|   |   |   |-- feed-list.tsx # Responsive parity masonry with stable item dependencies
+|   |   |   |-- feed-list.tsx # Windowed parity masonry with stable item dependencies
 |   |   |   |-- feed-item.tsx # Memoized creator/content/product boundary
 |   |   |   |-- content-media.tsx # Lazy image/video and failure alternatives
 |   |   |   |-- product-card.tsx # Complete linked product and stock badges

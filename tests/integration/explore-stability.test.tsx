@@ -1,11 +1,14 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { ExploreFeed, createInteractionCoordinator } from "@/features/explore";
 import { defaultCriteria, feedKey, type FeedData } from "@/features/explore/types";
 import type { Content } from "@/data";
 import { pages, queryWrapper, scriptedRepository } from "../helpers/explore-driver";
 
+import { feedGeometry } from "../helpers/feed-geometry";
+let geometry: ReturnType<typeof feedGeometry> | undefined;
+afterEach(() => { geometry?.restore(); geometry = undefined; });
 const renderCounts = vi.hoisted(() => new Map<string, number>());
 vi.mock("@/features/explore/content-media", () => ({
   ContentMedia: ({ content }: { content: Content }) => {
@@ -14,7 +17,8 @@ vi.mock("@/features/explore/content-media", () => ({
   },
 }));
 
-it("keeps unrelated item render deltas zero and preserves untouched cache references", async () => {
+it.each([false, true])("keeps unrelated action renders zero with measured windowing=%s", async measured => {
+  if (measured) geometry = feedGeometry(1280, 800);
   const { first, second } = await pages();
   const driver = scriptedRepository();
   const { client, Wrapper } = queryWrapper();

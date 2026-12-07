@@ -22,7 +22,8 @@ export function ExploreFeedResults({ repository, coordinator, criteria = default
     {query.isPending || (!query.data && cancelled) ? <FeedLoading /> : !query.data ? <FeedError onRetry={event => {
       remember("retry", event.currentTarget); void query.refetch();
     }} />
-      : rows.length ? <FeedList rows={rows} repository={repository} coordinator={coordinator} />
+      : rows.length ? <FeedList key={JSON.stringify(feedKey(criteria))} criteriaKey={JSON.stringify(feedKey(criteria))}
+        rows={rows} repository={repository} coordinator={coordinator} />
         : emptyState ?? <p role="status" data-testid="feed-empty">No discoveries yet. Try again later.</p>}
     {query.data && rows.length > 0 && <>
       <div ref={sentinel} data-testid="explore-sentinel" aria-hidden="true" />

@@ -19,6 +19,8 @@ Current documentation:
 - [Dark mode](performance/dark-mode.md): pre-paint initialization, independent theme
   state, contrast measurements, hydration and render isolation verification.
 
+- [Feed virtualization](performance/feed-virtualization.md): measured DOM bounds, responsive fallback, anchor/focus behavior and preserved render isolation.
+
 Supplementary documentation areas:
 
 - `adr/`: architecture decisions, alternatives, and consequences.

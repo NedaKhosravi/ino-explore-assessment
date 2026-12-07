@@ -1,6 +1,8 @@
 import { test, expect } from "./fixtures";
 import { expectCriteria, feedItems, openExplore, pauseClock, toggleOptimistically } from "./helpers";
 
+import { expectLoaded, finishPagination, traverseDiscoveries } from "./window-helpers";
+
 test("loads product details and appends unique discoveries", async ({ page }) => {
   await openExplore(page);
   const first = page.getByTestId("content-content-001");
@@ -13,10 +15,10 @@ test("loads product details and appends unique discoveries", async ({ page }) =>
   await expect(product.getByText("Fashion", { exact: true })).toBeVisible();
   await expect(product.getByTestId("stock-content-001-product-001")).toHaveText("In stock");
   const original = await feedItems(page).evaluateAll(items => items.map(item => item.getAttribute("data-testid")));
-  await page.getByTestId("explore-sentinel").scrollIntoViewIfNeeded();
-  await expect(feedItems(page)).toHaveCount(36);
+  await finishPagination(page);
   await expect(page.getByTestId("feed-end")).toBeVisible();
-  const ids = await feedItems(page).evaluateAll(items => items.map(item => item.getAttribute("data-testid")));
+  const ids = [...await traverseDiscoveries(page)];
+  expect(ids).toHaveLength(36);
   expect(new Set(ids).size).toBe(ids.length);
   expect(ids).toEqual(expect.arrayContaining(original));
   await expect(page.getByRole("button", { name: "Load more", exact: true })).toHaveCount(0);
@@ -62,7 +64,7 @@ test("search/category survive reload and empty results clear UI and URL", async 
   await expect(page).toHaveURL(url => url.search === "");
   await expect(search).toHaveValue("");
   await expect(page.getByTestId("search-category-pill-all")).toHaveAttribute("aria-pressed", "true");
-  await expect(feedItems(page)).toHaveCount(20);
+  await expectLoaded(page, 20);
 });
 
 test("live prices change currency values while retaining the feed DOM", async ({ page }) => {
@@ -80,7 +82,7 @@ test("live prices change currency values while retaining the feed DOM", async ({
   await expect.poll(amounts).not.toEqual(before);
   expect(await feed?.evaluate(node => node.isConnected)).toBe(true);
   expect(await item?.evaluate(node => node.isConnected)).toBe(true);
-  await expect(feedItems(page)).toHaveCount(20);
+  await expectLoaded(page, 20);
   await expect(page.getByTestId("price-stream-badge")).toHaveText("Live prices");
   await expect(page).toHaveURL("/");
 });
@@ -93,7 +95,7 @@ test("dark mode persists through a full reload without hydration errors", async 
   await expect(page.getByRole("document")).toHaveClass(/\bdark\b/);
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await page.reload();
-  await expect(feedItems(page)).toHaveCount(20);
+  await expectLoaded(page, 20);
   await expect(page.getByRole("document")).toHaveClass(/\bdark\b/);
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
 });
@@ -108,8 +110,7 @@ test("the feed has no horizontal overflow before or after pagination", async ({ 
   const initial = await overflow();
   expect(initial.root).toBeLessThanOrEqual(initial.viewport);
   expect(initial.body).toBeLessThanOrEqual(initial.viewport);
-  await page.getByTestId("explore-sentinel").scrollIntoViewIfNeeded();
-  await expect(feedItems(page)).toHaveCount(36);
+  await finishPagination(page);
   const appended = await overflow();
   expect(appended.root).toBeLessThanOrEqual(appended.viewport);
   expect(appended.body).toBeLessThanOrEqual(appended.viewport);
