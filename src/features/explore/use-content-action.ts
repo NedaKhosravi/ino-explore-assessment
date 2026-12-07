@@ -4,9 +4,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ContentAction, ExploreDependencies } from "./types";
 import { executeAction } from "./action-transaction";
+import { isOnline, useOnlineStatus } from "@/shared/use-online-status";
 
 export function useContentAction(dependencies: ExploreDependencies, contentId: string, action: ContentAction) {
   const { coordinator } = dependencies;
+  const online = useOnlineStatus();
   const client = useQueryClient();
   const key = `${contentId}:${action}`;
   const mounted = useRef(false);
@@ -23,6 +25,7 @@ export function useContentAction(dependencies: ExploreDependencies, contentId: s
   });
 
   function run(focusTarget: HTMLElement | null = null) {
+    if (!isOnline()) return;
     const release = coordinator.acquire(key);
     if (!release) return;
     setError(false);
@@ -30,5 +33,5 @@ export function useContentAction(dependencies: ExploreDependencies, contentId: s
       if (mounted.current && focusTarget?.isConnected) focusTarget.focus();
     }, () => { if (mounted.current) setError(true); });
   }
-  return { pending, error, run };
+  return { pending, error, run, online };
 }

@@ -4,8 +4,10 @@ import { useContext } from "react";
 import { useStore } from "zustand";
 import { Badge, Button } from "@/shared/ui";
 import { PriceContext } from "./price-provider";
+import { useOnlineStatus } from "@/shared/use-online-status";
 
 export function LivePriceStatus() {
+  const online = useOnlineStatus();
   const context = useContext(PriceContext);
   if (!context) throw new Error("LivePriceStatus requires PriceProvider");
   const status = useStore(context.store, state => state.connectionStatus);
@@ -22,6 +24,6 @@ export function LivePriceStatus() {
     </span>
     <Button data-testid="price-stream-retry" aria-label="Retry live prices"
       className={status === "connected" ? "sr-only" : "rounded-full"}
-      disabled={status !== "disconnected"} onClick={context.retry}>Retry prices</Button>
+      disabled={!online || status !== "disconnected"} onClick={context.retry}>Retry prices</Button>
   </div>;
 }

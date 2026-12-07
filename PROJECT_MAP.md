@@ -1,5 +1,33 @@
 # Project map
 
+## Offline/PWA additions
+
+| Path | Responsibility |
+| --- | --- |
+| `specs/005-offline-and-pwa/{spec,plan,tasks}.md` | Acceptance, architecture and verified tasks |
+| `src/app/manifest.ts` | App Router standalone manifest |
+| `src/app/service-worker-registration.tsx` | Production-only worker registration |
+| `src/app/offline-banner.tsx` | Isolated connectivity announcements and dismissal |
+| `src/shared/use-online-status.ts` | Hydration-safe native browser connectivity subscription |
+| `public/sw.js` | Versioned static cache and navigation fallback |
+| `public/offline.html` | Self-contained offline launch shell |
+| `public/icons/icon.svg` | Vector app identity |
+| `public/icons/icon-192.png`, `public/icons/icon-512.png` | Install icons |
+| `public/icons/apple-touch-icon.png` | 180px Apple icon |
+| `tests/helpers/connectivity.ts` | Controlled navigator state and browser events |
+| `tests/helpers/service-worker-driver.ts` | Worker VM, fetch and Cache API harness |
+| `tests/unit/ui/online-status.test.tsx` | Hook hydration, banner, listeners and timers |
+| `tests/unit/ui/pwa-metadata.test.ts` | Manifest, metadata, token colors and icon validation |
+| `tests/unit/ui/service-worker-registration.test.tsx` | Registration environment/support/failure |
+| `tests/unit/ui/service-worker.test.ts` | Shell cache, network fallback and exclusions |
+| `tests/unit/explore/offline-stream.test.ts` | Offline pause, bounded recovery and cleanup |
+| `tests/integration/offline-actions.test.tsx` | Offline mutation/pagination guards and data retention |
+| `e2e/offline.spec.ts` | Desktop/mobile connectivity recovery and install metadata |
+
+The existing price-render-isolation suite also measures offline/online transitions.
+`next.config.ts` supplies no-store worker headers; `layout.tsx` supplies viewport
+and Apple metadata. The existing tree below describes the remaining paths.
+
 ```text
 .
 |-- AGENTS.md                  # Primary architecture and engineering rules

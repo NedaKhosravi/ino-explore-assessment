@@ -2,7 +2,7 @@
 
 Discover creator posts and linked products, Like/Save with optimistic rollback, search/filter through shareable URLs, and receive live prices without re-rendering the feed.
 
-**Delivered:** 36 posts, 30 products, 8 creators; responsive pagination and recovery states; accessible controls; isolated prices and bounded reconnects; persistent, hydration-safe Dark Mode. **Verified:** 188 tests across 32 files and recorded browser checks.
+**Delivered:** 36 posts, 30 products, 8 creators; responsive pagination and recovery states; accessible controls; isolated prices and bounded reconnects; persistent, hydration-safe Dark Mode; offline-aware controls and installable PWA metadata. Offline/PWA verification is recorded below; earlier verification records retain their historical counts.
 
 ## Quick Start — Zero Config
 
@@ -165,9 +165,84 @@ No blanket card/primitive memoization; linear scans suit 36 posts. See [interact
 
 ## Testing & Verification
 
+### Offline-Aware UX & PWA
+
+[Feature specification](specs/005-offline-and-pwa/spec.md) and
+[plan](specs/005-offline-and-pwa/plan.md) describe the acceptance and ownership.
+`src/app/manifest.ts` generates `/manifest.webmanifest`, with SVG and 192/512px
+PNG icons, a standalone start URL, and design-token colors. Root metadata adds
+the 180px Apple icon and light/dark viewport theme colors. Installation depends
+on browser support; serve over HTTPS or localhost. No install prompt is forced.
+
+`useOnlineStatus` reads the browser's native connectivity hint through
+`useSyncExternalStore`. SSR and initial hydration use the same online snapshot,
+then React synchronizes to `navigator.onLine`. Window listeners belong to each
+small subscriber and are removed on unmount. Connectivity adds no Zustand,
+Query, or URL state. The Explore banner announces offline content retention and
+shows a three-second “Back online” confirmation; dismissal work is cleaned up.
+
+Like/Save and their retries are disabled offline, with a synchronous guard before
+acquiring mutation locks or patching Query. Manual/observer pagination and feed
+retry are guarded too. No writes are queued. Already-started mutations retain
+their existing success/rollback semantics. The stream binding disconnects offline
+(cancelling reconnect work), retains the last price map, and retries on online.
+Bounded recovery and explicit retry after exhaustion remain unchanged. The price
+status displays disconnected while offline; retained prices are not labeled live.
+Connectivity listeners are removed on stream release. Existing per-product
+selectors stay unchanged: the extended actual-boundary render test proves **zero
+ProductCard/FeedItem renders** during offline/online transitions and unchanged
+price-map and Query references. Existing price-event isolation checks still pass.
+
+The framework-free `public/sw.js` registers only in production with browser
+support. Registration failure leaves the normal app usable. Versioned cache
+`ino-shell-v1` precaches the independent offline document and icons. Navigations
+go to the network first, falling back on network failure/server 5xx to
+`public/offline.html`. HTML and RSC payloads are never stored. Production hashed
+Next chunks (including this installed version's base-36 Turbopack names) and
+local shell assets use cache first. API, remote media, image optimization,
+non-GET, RSC/prefetch and HMR/development requests bypass the cache. Cache writes
+are best effort. Worker responses use no-store headers; activation waits for the
+browser's normal lifecycle and deletes only old `ino-shell-*` caches. Bump that
+cache version when changing deployed shell assets; no forced reload/update UI.
+
+Loaded discoveries remain usable in their open tab. An offline reload/new
+session shows the static fallback with a retry link; feed data and remote media
+are not persisted. Search can still navigate among already cached Query results,
+while uncached requests follow Query's existing network lifecycle. A first visit
+without an installed worker still requires a network connection.
+
+To inspect production behavior: run `npm run build`, then `npm run start`; open
+localhost, wait for worker activation, and reload once to control the tab. In
+DevTools Application, inspect Manifest/Service Workers/Cache Storage, toggle
+Network Offline, verify disabled controls and then reload to the fallback.
+Return online and use “Try Explore again”. Development never registers a worker.
+Use a fresh browser context or unregister an older production worker when
+switching the same origin back to development.
+
+Offline/PWA checks on **2026-12-07**, branch `feat/offline-and-pwa`:
+
+| Check | Actual outcome |
+| --- | --- |
+| `npm run typecheck` | Passed |
+| `npm run lint` | Passed, zero warnings |
+| `npm test` | Passed, 203 tests / 38 files in 35.81s |
+| `npm run build` | Passed |
+| `PLAYWRIGHT_CHANNEL=chrome` then `npm run test:e2e` | Passed, 16 desktop/mobile tests in 31.2s |
+| Additional production Chrome smoke, `npm run start` on port 3100 | Passed: worker controls page, 14 shell/static assets cached, offline reload fallback, online retry recovery, zero page errors |
+| Source constraints and diff review | Passed: source files below 200 lines, no explicit `any` types or lint-disable directives, `git diff --check` clean |
+
+New deterministic coverage exercises hook hydration, events/listener removal,
+banner timing, action/pagination guards, stream pause/recovery/backoff cleanup,
+metadata/icon dimensions, registration guards/failure, worker cache lifecycle,
+fallback and excluded request types. The initial production smoke exposed an
+overly narrow hexadecimal chunk rule; installed Next emits base-36 names. The
+corrected rule has a regression test and passed the repeated production smoke.
+All checks here were agent-run; no independent human review is claimed.
+
 ### Testing Strategy: browser acceptance
 
-The optional [Playwright suite](e2e/explore.spec.ts) runs six journeys in each
+The optional [Playwright suite](e2e/explore.spec.ts) runs six core journeys plus
+two [offline/PWA journeys](e2e/offline.spec.ts) in each
 Chromium project: desktop **1280x800** and mobile **390x844**, with touch/mobile
 emulation in the latter. It verifies 20+16 pagination without duplicate IDs,
 ProductCard details, optimistic Like/Save count/style changes while requests
@@ -265,7 +340,7 @@ UI polish captures and preserved originals are in [screen-shots/](screen-shots/R
 - **Test concurrency:** Vitest defaults to two workers to reduce timing contention. Keep fixtures deterministic and profile CI capacity before increasing concurrency.
 - **Virtualization:** profile larger datasets, then preserve IDs, keyboard/focus and atomic prices when adding a virtualizer.
 - **Playwright E2E:** Chromium desktop/mobile journeys are included; cross-browser coverage, video playback and browser-level failure injection remain future extensions. Vitest covers deterministic failure/lifecycle cases.
-- **PWA/offline:** define freshness/reconnection rules before adding a service worker; never label stale prices live.
+- **Offline persistence:** loaded feed data stays in memory; offline launches show a static fallback. Persistent feed/media caches and queued writes remain outside scope. Connectivity uses the browser's network hint; an unreachable backend while online follows existing error/retry behavior.
 - **Media/audits:** configure production CDN/image optimization. No screen-reader audit, timing benchmark, clean-clone validation or coverage percentage is claimed.
 
 ## AI Usage & Engineering Ownership

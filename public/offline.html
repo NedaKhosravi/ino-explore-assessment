@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4f0">
+  <title>Offline · Ino Explore</title>
+  <style>
+    :root { color-scheme: light dark; font-family: Arial, sans-serif; color: #202b29; background: #f5f4f0; }
+    main { max-width: 32rem; margin: 15vh auto; padding: 1.5rem; }
+    a { display: inline-block; padding: .8rem 1.2rem; background: #20594b; color: white; border-radius: .75rem; cursor: pointer; }
+    a:focus-visible { outline: 3px solid #0867bc; outline-offset: 4px; }
+    @media (prefers-color-scheme: dark) { :root { color: #edf5f1; background: #101715; } }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/icons/icon.svg" width="64" height="64" alt="Ino">
+    <h1>You're offline</h1>
+    <p role="status" aria-live="polite" data-testid="offline-banner">Explore needs a connection to open a new session.
+      Already loaded discoveries remain available in your open Explore tab.
+      Live prices and new actions will resume once reconnected.</p>
+    <a href="/" data-testid="offline-retry">Try Explore again</a>
+  </main>
+</body>
+</html>

@@ -7,6 +7,7 @@ import { createInteractionCoordinator, createPriceStore, PriceProvider, LivePric
   type ExploreDependencies, type PriceStore } from "@/features/explore";
 import { SearchControls, SearchEmptyState, useSearchCriteria } from "@/features/search";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
+import { OfflineBanner } from "./offline-banner";
 
 interface ExploreSession extends ExploreDependencies {
   priceStore: PriceStore;
@@ -34,6 +35,7 @@ export function ExploreClient({ create = createSession, header }: { create?: typ
     {header && <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
       {header}<div className="flex items-center gap-3">{session && <LivePriceStatus />}<ThemeToggle /></div>
     </header>}
+    <OfflineBanner />
     <SearchControls {...search} category={search.criteria.category} />
     {session ? <ExploreFeed {...session} criteria={search.criteria}
       emptyState={search.criteria.query || search.criteria.category

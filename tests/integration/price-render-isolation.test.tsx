@@ -8,9 +8,11 @@ import { feedKey, defaultCriteria, type FeedData } from "@/features/explore/type
 import { pages, queryWrapper, scriptedRepository } from "../helpers/explore-driver";
 import { priceEvent, priceStreamDriver } from "../helpers/price-stream-driver";
 import { createRenderProbe } from "../helpers/price-render-probes";
+import { resetOnline, setOnline } from "../helpers/connectivity";
 
 const counts = vi.hoisted(() => new Map<string, number>());
 afterEach(() => {
+  resetOnline();
   vi.useRealTimers();
   localStorage.clear();
   document.documentElement.classList.remove("dark");
@@ -82,23 +84,36 @@ it("renders only matching price boundaries, preserves Query references and detec
   const baseline = probe.baseline();
   const requests = driver.reads.length;
   const themePriceState = store.getState();
+  const offlinePrices = store.getState().prices;
+  for (const online of [false, true]) {
+    act(() => setOnline(online));
+    for (const key of probe.keys()) if (key.startsWith("card-") || key.startsWith("item-")) {
+      expect(probe.delta(key, baseline), key).toBe(0);
+    }
+    expect(store.getState().prices).toBe(offlinePrices);
+    expect(client.getQueryData(feedKey(defaultCriteria))).toBe(before);
+  }
+  const afterConnectivity = store.getState();
+  const themeBaseline = probe.baseline();
   for (const dark of [true, false]) {
     fireEvent.click(screen.getByTestId("theme-toggle"));
     expect(document.documentElement.classList.contains("dark")).toBe(dark);
-    for (const key of probe.keys()) expect(probe.delta(key, baseline), key).toBe(0);
+    for (const key of probe.keys()) expect(probe.delta(key, themeBaseline), key).toBe(0);
     expect(client.getQueryData(feedKey(defaultCriteria))).toBe(before);
-    expect(store.getState()).toBe(themePriceState);
+    expect(store.getState()).toBe(afterConnectivity);
     expect(driver.reads).toHaveLength(requests);
   }
+  expect(themePriceState.prices).toBe(afterConnectivity.prices);
+  const priceBaseline = probe.baseline();
   vi.useFakeTimers();
   act(() => stream.emit(priceEvent(a.id, 12345)));
   for (const item of fixture.items.slice(0, 2)) {
     const key = `price-${item.id}-${a.id}`;
     expect(screen.getByTestId(key)).toHaveTextContent("$123.45");
-    expect(probe.delta(key, baseline)).toBeGreaterThan(0);
+    expect(probe.delta(key, priceBaseline)).toBeGreaterThan(0);
   }
   for (const key of probe.keys()) if (!key.startsWith("price-") || !key.endsWith(`-${a.id}`)) {
-    expect(probe.delta(key, baseline), key).toBe(0);
+    expect(probe.delta(key, priceBaseline), key).toBe(0);
   }
   expect(client.getQueryData(feedKey(defaultCriteria))).toBe(before);
   expect(store.getState().prices[b.id]).toBe(bEntry);
