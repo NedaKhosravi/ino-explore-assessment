@@ -35,6 +35,7 @@
 |   `-- performance/
 |       |-- data-reference-stability.md # Verified domain-reference evidence
 |       |-- explore-reference-stability.md # Verified interaction render evidence
+|       |-- dark-mode.md       # Theme ownership, contrast and render/browser evidence
 |       `-- price-render-isolation.md # measured price/render/lifecycle evidence
 |-- specs/                    # Canonical feature artifacts
 |   |-- 001-data-layer-and-mock-api/
@@ -121,6 +122,9 @@
 |   |   |-- icon.tsx          # Decorative SVG search, heart, bookmark and play icons
 |   |   |-- index.ts          # Public primitive exports
 |   |   |-- tokens.css        # Semantic colors, type, spacing and radius
+|   |   |-- theme-init.ts     # Typed preference contract and static pre-paint bootstrap
+|   |   |-- theme-provider.tsx # Isolated Zustand theme store, useTheme and lifecycle
+|   |   |-- theme-toggle.tsx  # Accessible Sun/Moon header button
 |   |   |-- button.tsx        # Native semantic button with disabled/focus states
 |   |   |-- input.tsx         # Associated label and native input
 |   |   |-- badge.tsx         # Readable semantic status variants
@@ -152,6 +156,7 @@
     |-- setup.ts              # jest-dom matchers and RTL cleanup
     |-- integration/
     |   |-- app.test.tsx      # Explore entry, Query client and session lifecycle
+    |   |-- theme-hydration.test.tsx # Dark bootstrap with stable hydrated toggle DOM
     |   |-- data-services.test.ts # Contract substitution tests
     |   |-- data-lifecycle.test.ts # Reset/dispose lifecycle tests
     |   |-- explore-feed.test.tsx # Pagination/recovery/criteria/focus tests
@@ -176,6 +181,7 @@
     |   `-- search-draft.test.tsx # Debounce, reset and cleanup timing
     |-- unit/ui/
     |   |-- primitives.test.tsx # Labels, focus, disabled controls and status semantics
+    |   |-- theme.test.tsx    # Preference precedence, persistence and listener cleanup
     |   `-- media.test.tsx    # Lazy images, alternatives and error reset
     |-- unit/explore/
     |   |-- product-card.test.tsx # All fields, stock, price and media fallback

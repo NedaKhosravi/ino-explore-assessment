@@ -8,7 +8,7 @@ import type { SearchControlsProps } from "./types";
 export function SearchControls({ draft, category, canClear, inputRef, onDraft,
   onCategory, onClearSearch }: SearchControlsProps) {
   return <section aria-label="Search and filter discoveries" data-testid="search-controls"
-    className="sticky top-2 z-20 mb-6 space-y-3 rounded-card border border-line bg-white/85 p-4 shadow-sm backdrop-blur-md">
+    className="sticky top-2 z-20 mb-6 space-y-3 rounded-card border border-line bg-surface/85 p-4 shadow-sm backdrop-blur-md">
     <div className="relative">
         <Input id="explore-search" label="Search discoveries" type="search" value={draft} ref={inputRef}
           data-testid="search-input" placeholder="Search discoveries" className="pr-20 pl-10 [&::-webkit-search-cancel-button]:appearance-none"
@@ -35,7 +35,7 @@ export function SearchControls({ draft, category, canClear, inputRef, onDraft,
       {[null, ...categories].map(value => <Button key={value ?? "all"}
         data-testid={`search-category-pill-${value ?? "all"}`} aria-pressed={category === value}
         onClick={() => onCategory(value)}
-        className={`shrink-0 rounded-full px-4 ${category === value ? "border-zinc-900 bg-zinc-900 text-white" : "text-muted"}`}>
+        className="shrink-0 rounded-full px-4 text-muted aria-pressed:border-selected aria-pressed:bg-selected aria-pressed:text-on-selected">
         {value ? value[0].toUpperCase() + value.slice(1) : "All"}
       </Button>)}
     </div>

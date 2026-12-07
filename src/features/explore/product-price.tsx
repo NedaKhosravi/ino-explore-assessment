@@ -15,7 +15,7 @@ export function ProductPrice({ productId, fallbackPrice, currency, contentId }: 
     <span data-testid={`price-change-${contentId}-${productId}`}
       className="block min-h-5 text-xs font-normal">
       {direction !== 0 && <span className={`inline-flex rounded-full px-2 py-0.5 ${direction > 0
-        ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}`}>
+        ? "bg-[var(--warning-bg)] text-[var(--warning-ink)]" : "bg-[var(--success-bg)] text-[var(--success-ink)]"}`}>
         <span aria-hidden="true">{direction > 0 ? "↑ " : "↓ "}</span>
         {direction > 0 ? "Price increased" : "Price dropped"}</span>}
     </span>

@@ -166,3 +166,22 @@ Keep existing hooks, Query transactions, Zustand selectors and memo boundaries i
 
 ## Desktop masonry implementation
 Use a hydration-safe useSyncExternalStore media-query subscription in FeedList. The server/mobile snapshot is a sequential stack; desktop renders two flex columns with even/odd indices and stable entity keys. Breakpoint changes may remount cards once as their structural parent changes; appending pages never changes existing parents. Keep FeedItem memo and data dependencies unchanged. Test parity, DOM identity on append, mobile sequence, and media-query cleanup; retain all existing render/race checks. Refresh the full desktop feed and interactions captures with browser geometry checks for 20px vertical gaps.
+# Dark mode implementation extension
+
+Constitution review: layered architecture, source line cap, typed/accessible
+controls, single state owners and price isolation remain applicable unchanged.
+Use a shared UI ThemeProvider with a stable, dedicated vanilla Zustand store;
+only useTheme consumers subscribe. App providers compose it outside Query.
+Theme changes update the HTML class and localStorage, never Query, URL, or live
+prices. A static, synchronous inline script in the root layout resolves storage
+then matchMedia before paint; suppress only the intentional HTML class mismatch.
+Server and first client toggle markup match, with a light server snapshot.
+Provider effects resolve the preference, subscribe to system/storage changes,
+and remove listeners on cleanup. Keep preference in memory if persistence fails.
+Theme-aware semantic variables supply surfaces, foregrounds, focus, badges and
+action colors; Tailwind's class-based dark variant supplies the Sun/Moon display.
+Test initial script and provider precedence, invalid/blocked storage, toggle/DOM
+persistence, hydration and Strict Mode cleanup. Extend real-boundary render probes
+to prove theme toggles retain Query/store references and produce zero feed/card/
+price/status renders. Run all four delivery gates, contrast checks and production
+browser inspection before marking tasks complete.

@@ -2,7 +2,7 @@
 
 Discover creator posts and linked products, Like/Save with optimistic rollback, search/filter through shareable URLs, and receive live prices without re-rendering the feed.
 
-**Delivered:** 36 posts, 30 products, 8 creators; responsive pagination and recovery states; accessible controls; isolated prices and bounded reconnects. **Verified:** 176 tests across 29 files and recorded browser checks.
+**Delivered:** 36 posts, 30 products, 8 creators; responsive pagination and recovery states; accessible controls; isolated prices and bounded reconnects; persistent, hydration-safe Dark Mode. **Verified:** 188 tests across 32 files and recorded browser checks.
 
 ## Quick Start — Zero Config
 
@@ -75,7 +75,8 @@ AI Shopping Chat, Product Detail, Creator Profile, Live Shopping and Seller Dash
 | --- | --- |
 | **Server state** | TanStack Query: infinite pages, products/creators, filtered results, requests/errors and optimistic patches. Keys include search/category. |
 | **Shareable client criteria** | URL `q`/`category`: canonical filters, direct links and Back/Forward. Typing commits after 300ms; never duplicated in Zustand. |
-| **Real-time/shared client state** | Session-scoped Zustand: normalized live entries and status. Prices select one product; header selects status. No extra UI store needed. |
+| **Real-time state** | Session-scoped Zustand: normalized live entries and status. Prices select one product; header selects status. |
+| **Theme preference** | Separate shared UI Zustand store: light/dark, persisted under `ino-theme`. Only the toggle subscribes; no Query, URL or price-store updates. |
 | **Local component state** | Input drafts, media failure, focus/error presentation and each price cue/timer. |
 
 Like/Save cancel conflicting reads, patch immutably, reconcile authoritative results and roll back affected fields only. One pending operation per content/action prevents repeated-toggle races; independent actions remain usable. The coordinator holds locks/revisions, not entities. Reads can briefly wait for pending mutations.
@@ -148,7 +149,7 @@ No blanket card/primitive memoization; linear scans suit 36 posts. See [interact
 
 ## Testing & Verification
 
-**176 automated tests across 29 files** cover:
+**188 automated tests across 32 files** cover:
 
 | Area | Behavior verified |
 | --- | --- |
@@ -158,6 +159,7 @@ No blanket card/primitive memoization; linear scans suit 36 posts. See [interact
 | Search/URL | 300ms debounce, all matching fields/categories, combined filters, empty recovery, direct links/history, draft/navigation races and ignored-cancellation responses |
 | Live prices | Matching/repeated/hidden products, zero unrelated renders, reference stability, cue preservation/expiry, recovery/exhaustion/retry, provider independence and listener/timer/stale-callback cleanup |
 | Accessibility | Labels, ARIA/toggle state, test IDs, real disabled behavior/cursors, media alternatives and retry/end/reset focus handoff |
+| Dark mode | Pre-paint script, system/persisted precedence, invalid/blocked storage, both toggles, persistence, system/storage changes, Strict Mode cleanup, hydration and zero unrelated renders |
 
 Fake timers and controlled promises/events exercise timing-sensitive behavior. Run the core performance proof directly:
 
@@ -174,12 +176,26 @@ Recorded Chrome/CDP checks at **320px/1280px** verified no overflow/price-induce
 
 ## Demo & Screenshots
 
+Dark Mode uses the Sun/Moon button beside live-price status. The inline head script
+sets `html.dark` before paint; valid localStorage preferences override the OS.
+Until a choice is saved, OS changes update the theme. A blocked storage API keeps
+switching usable in memory; reload falls back to the OS. CSS tokens style solid
+cards/inputs and the blurred sticky toolbar. No feed or price-store updates occur.
+See [theme design and verification](docs/performance/dark-mode.md).
+
+Dark-mode delivery: `npm run typecheck`, `npm run lint`, `npm test` (188 tests,
+32 files), and `npm run build` passed. Chrome checked both requested viewports,
+keyboard toggling, persistence/reload, overflow and hydration console errors.
+The 24 semantic text/background pairs measured at least **5.72:1** in both themes.
+
 UI polish captures and preserved originals are in [screen-shots/](screen-shots/README.md); browser-check evidence is linked above.
 
 | Asset | Placeholder |
 | --- | --- |
 | Desktop screenshot | [Desktop feed](screen-shots/01-desktop-feed.png) |
 | Mobile screenshot | [Mobile feed (390px)](screen-shots/03-mobile-feed.png) |
+| Dark desktop (1440x900) | [Dark desktop](screen-shots/07-desktop-dark-mode.png) |
+| Dark mobile (375x812) | [Dark mobile](screen-shots/08-mobile-dark-mode.png) |
 | Short demo GIF/video | _Show search/filter, optimistic Like/Save and disconnect → retry → recovery._ |
 
 ## Known Limitations & Next Improvements

@@ -13,4 +13,6 @@ Thumbs.db
 *.tmp
 *.swp
 .idea/
-/screen-shots
+/screen-shots/*
+!/screen-shots/07-desktop-dark-mode.png
+!/screen-shots/08-mobile-dark-mode.png

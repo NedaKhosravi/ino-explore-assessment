@@ -7,6 +7,6 @@ export function SearchEmptyState({ onClearFilters }: { onClearFilters(): void })
     <h2 className="text-xl font-semibold tracking-tight">No discoveries yet</h2>
     <p role="status" data-testid="search-empty">No discoveries match your search and category.</p>
     <Button data-testid="search-clear-filters" onClick={onClearFilters}
-      className="rounded-full border-zinc-900 bg-zinc-900 px-6 text-white">Clear filters</Button>
+      variant="primary" className="rounded-full px-6">Clear filters</Button>
   </div>;
 }

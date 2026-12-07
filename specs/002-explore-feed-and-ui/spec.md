@@ -118,3 +118,16 @@ Polish the existing Explore experience without changing state ownership, stable 
 
 ## Desktop masonry amendment (2026-12-07)
 At widths of 768px and above, distribute the ordered, deduplicated feed by index parity into two independent vertical columns. Preserve column membership and existing card instances on pagination append. Below that breakpoint, show one sequential stack. Use 20px spacing, retain semantic list/articles and stable IDs, and preserve interaction/price isolation. CSS multi-column flow and duplicate responsive card trees are excluded.
+# Dark mode extension (2026-12-07)
+
+Users can choose light/dark from an accessible header toggle beside live prices.
+Persisted `ino-theme` values (`light`/`dark`) override the OS preference; absent,
+invalid, or inaccessible storage falls back to the OS, then light if unavailable.
+Apply the initial theme before paint without hydration errors. Follow OS changes
+until an explicit choice is made. Storage failures must not break the toggle.
+Solid cards, products, inputs, empty/error states, semantic badges, active actions,
+and price cues must remain AA readable; only the sticky toolbar uses translucent
+glass. Preserve keyboard focus, touch targets, test IDs, cache identity, and all
+price render isolation/lifecycle guarantees. Verify persistence, startup, toggles,
+cleanup and hydration with deterministic tests; capture 1440x900 and 375x812 dark
+screenshots. No commits are authorized for this extension.

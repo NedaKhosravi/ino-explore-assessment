@@ -15,9 +15,10 @@ function ActionControl({ content, action, repository, coordinator }: ExploreDepe
     <Button data-testid={`${action}-${content.id}`} aria-label={`${label} content by ${content.creator.displayName}`}
       aria-pressed={pressed} disabled={pending} onClick={() => run()}
       className={`flex w-full items-center justify-center gap-2 rounded-full ${pressed
-        ? action === "like" ? "border-rose-200 bg-rose-50 text-rose-600" : "border-zinc-300 bg-zinc-100 text-zinc-900" : ""}`}>
+        ? action === "like" ? "aria-pressed:border-like-line aria-pressed:bg-like aria-pressed:text-on-like"
+          : "aria-pressed:border-selected aria-pressed:bg-selected aria-pressed:text-on-selected" : ""}`}>
       <Icon name={action === "like" ? "heart" : "bookmark"}
-        className={`size-4 ${pressed ? action === "like" ? "fill-rose-500 stroke-rose-500" : "fill-zinc-900" : ""}`} />
+        className={`size-4 ${pressed ? "fill-current" : ""}`} />
       {" "}{label} <span className="tabular-nums">{count}</span>
     </Button>
     {error && <div className="space-y-2 text-xs text-danger">
