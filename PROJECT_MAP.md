@@ -6,9 +6,35 @@
 | --- | --- |
 | `specs/006-virtualized-feed/spec.md` | Windowed-feed acceptance and preservation guarantees; implementation planned |
 | `specs/006-virtualized-feed/checklists/requirements.md` | Reviewed specification quality |
+| `specs/006-virtualized-feed/plan.md` | Architecture, state boundaries and implementation gates |
+| `specs/006-virtualized-feed/research.md` | Verified virtualizer guidance and design decisions |
+| `specs/006-virtualized-feed/data-model.md` | Geometry, focus and transient action-feedback lifecycles |
+| `specs/006-virtualized-feed/contracts/windowed-feed.md` | UI compatibility, internal boundaries and lifecycle contract |
+| `specs/006-virtualized-feed/quickstart.md` | Planned deterministic/browser validation and actual baseline |
 
 `.specify/feature.json` selects this feature for downstream Spec Kit commands.
-Virtualization source/test paths will be added during planning and implementation.
+The following paths are planned, not implemented:
+
+| Path | Planned responsibility |
+| --- | --- |
+| `src/features/explore/feed-window-types.ts` | Typed geometry, range and focus contracts |
+| `src/features/explore/feed-window-layout.ts` | Parity mapping, range union and total extent |
+| `src/features/explore/use-feed-window.ts` | Dynamically measured window virtualizer integration |
+| `src/features/explore/use-feed-geometry.ts` | Capability, origin, width and breakpoint observation |
+| `src/features/explore/use-feed-anchor.ts` | Coordinated reading-anchor correction |
+| `src/features/explore/use-feed-window-focus.ts` | Bounded focus retention and keyboard handoff |
+| `src/features/explore/action-feedback-store.ts` | Session-scoped action failures surviving card unmount |
+| `tests/helpers/feed-geometry.ts`, `tests/helpers/large-feed.ts` | Controlled geometry and resolvable large fixtures |
+| `tests/unit/explore/feed-window-layout.test.ts`, `tests/unit/explore/action-feedback-store.test.ts` | Layout and feedback contracts |
+| `tests/integration/virtualized-feed.test.tsx` | Bounded DOM, traversal, dynamic height and pagination |
+| `tests/integration/virtualized-feed-focus.test.tsx` | Keyboard continuity and focus exception |
+| `tests/integration/virtualized-feed-interactions.test.tsx` | Action settlement across virtual unmount/remount |
+| `tests/integration/virtualized-feed-isolation.test.tsx` | Real render/reference isolation on measured path |
+| `tests/integration/virtualized-feed-hydration.test.tsx` | Matching hydration and readable no-layout fallback |
+| `e2e/virtualized-feed.spec.ts` | Actual Chrome scrolling and layout verification |
+| `docs/performance/feed-virtualization.md` | Future measured DOM, anchor and isolation evidence |
+
+Existing files to extend and verification gates are listed in the feature plan.
 
 ## Offline/PWA additions
 
