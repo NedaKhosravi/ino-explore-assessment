@@ -85,15 +85,18 @@
 |   |   |-- contracts/ui-and-cache.md # Public UI, test identity and cache contracts
 |   |   |-- quickstart.md     # Feature validation and recorded outcomes
 |   |   `-- tasks.md          # Story-ordered implementation tasks and gates
-|   `-- 003-search-and-url-sync/
-|       |-- spec.md           # Debounced search, categories, stale results and URL sync
-|       |-- checklists/requirements.md # Reviewed specification quality
-|       |-- plan.md           # URL/draft boundaries, cache preparation and verification
-|       |-- research.md       # Installed guides, alternatives and race decisions
-|       |-- data-model.md     # Criteria validation, ownership and lifecycle transitions
-|       |-- contracts/search-and-feed.md # Public search, empty slot and test identities
-|       |-- quickstart.md     # Validation scenarios and implementation evidence
-|       `-- tasks.md          # Story-ordered search implementation and acceptance gates
+|   |-- 003-search-and-url-sync/
+|   |   |-- spec.md           # Debounced search, categories, stale results and URL sync
+|   |   |-- checklists/requirements.md # Reviewed specification quality
+|   |   |-- plan.md           # URL/draft boundaries, cache preparation and verification
+|   |   |-- research.md       # Installed guides, alternatives and race decisions
+|   |   |-- data-model.md     # Criteria validation, ownership and lifecycle transitions
+|   |   |-- contracts/search-and-feed.md # Public search, empty slot and test identities
+|   |   |-- quickstart.md     # Validation scenarios and implementation evidence
+|   |   `-- tasks.md          # Story-ordered search implementation and acceptance gates
+|   `-- 004-realtime-price-stream/
+|       |-- spec.md           # Live prices, render isolation and connection lifecycle
+|       `-- checklists/requirements.md # Reviewed specification quality
 |-- src/
 |   |-- app/
 |   |   |-- layout.tsx        # Root HTML, metadata, provider composition
