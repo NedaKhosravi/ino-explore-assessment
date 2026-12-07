@@ -1,257 +1,198 @@
-# Ino Explore
+# Ino Social Commerce — Explore Frontend Technical Assessment
 
-A Next.js App Router frontend for discovering creator content and linked products.
-Features 01-04 are implemented: deterministic data services, accessible primitives,
-paginated Explore/product cards, optimistic Like/Save, and debounced search with
-category filtering and URL history synchronization, plus isolated live prices,
-connection status, bounded recovery and manual retry.
+Discover creator posts and linked products, Like/Save with optimistic rollback, search/filter through shareable URLs, and receive live prices without re-rendering the feed.
 
-## Setup and commands
+**Delivered:** 36 posts, 30 products, 8 creators; responsive pagination and recovery states; accessible controls; isolated prices and bounded reconnects. **Verified:** 176 tests across 29 files and recorded browser checks.
 
-Use Node.js ^20.19.0 or >=22.12.0 and npm. Verified locally with Node 20.20.2 and
-npm 11.6.1. From the repository root:
+## Quick Start — Zero Config
+
+**Prerequisites:** Node.js `^20.19.0` or `>=22.12.0` and npm. Verified with Node `20.20.2` and npm `11.6.1`.
 
 ```sh
-npm ci
+npm install
 npm run dev
 ```
 
-Open http://localhost:3000. No environment file, credentials, backend service or
-manual configuration is required. Installation activates Husky through prepare.
+Open [localhost:3000](http://localhost:3000). **No manual `.env` setup, credentials, database, or backend service is required.** Mock services run in memory by default. Remote fixture images/videos need internet access; unavailable media has an accessible fallback.
 
-```sh
-npm run typecheck
-npm run lint
-npm run test
-npm run build
-npm run start
-```
-
-Tests run once; start serves the built application on port 3000. Stop dev before
-starting production on that port. Focused suites:
-
-```sh
-npm run test -- tests/unit/ui tests/unit/explore
-npm run test -- tests/integration/explore-feed.test.tsx
-npm run test -- tests/integration/explore-interactions.test.tsx tests/integration/explore-stability.test.tsx
-npm run test -- tests/unit/data
-npm run test -- tests/unit/search tests/integration/search-and-url-sync.test.tsx
-npm run test -- tests/integration/search-navigation.test.tsx tests/integration/search-races.test.tsx tests/integration/explore-criteria.test.tsx
-npm run test -- tests/integration/realtime-prices.test.tsx tests/integration/price-render-isolation.test.tsx tests/integration/price-lifecycle.test.tsx
-```
-
-## Architecture and state ownership
-
-[PROJECT_MAP.md](PROJECT_MAP.md) lists implemented/planned paths;
-[AGENTS.md](AGENTS.md) defines engineering rules. TypeScript is strict, styling
-uses Tailwind v4 and shared CSS-variable tokens. The app owns adapter lifecycle;
-Explore consumes public repository contracts; shared UI imports no feature/app
-code and data imports no React/routing code. Replace the repository at composition
-without changing UI. No runtime dependencies were added for features 02-04.
-
-| State | Owner and boundary |
+| Command | Purpose |
 | --- | --- |
-| Server results, pages, products, creators and optimistic patches | TanStack Query; one stable QueryClient per provider |
-| Committed search/category | URL q/category; initial links, reload and browser history determine criteria and Query keys |
-| Shared transient UI | Zustand when needed; no duplicate Query/URL state or new UI store in this feature |
-| Local state | Search draft, debounce/navigation metadata, media fallback, action errors, focus intent and price cue/expiry |
-| Live prices and connection | Session-scoped normalized Zustand store; ProductPrice selects one product entry, header selects only status |
+| `npm install` | Install dependencies and activate Husky via `prepare` |
+| `npm ci` | Alternative: reproduce the committed lockfile exactly |
+| `npm run dev` | Start Next.js development server on port 3000 |
+| `npm run build` | Create the production build |
+| `npm run start` | Serve that build on port 3000 |
+| `npm run typecheck` | Strict TypeScript checks without emitting files |
+| `npm run lint` | ESLint with zero permitted warnings |
+| `npm test` | Run all Vitest tests once, with two workers by default |
 
-A session coordinator holds synchronization metadata (action locks, revisions,
-abortable waiters), not server entities/counts. Busy subscriptions observe only
-one content/action key. App effects create/dispose fresh repository/coordinator/stream/store
-sessions, with a readiness boundary safe under Strict Mode replay.
+Stop the development server before production build/start. Run build and standalone typecheck sequentially: Next regenerates types that TypeScript includes.
 
-## Feed, products and interactions
+## Tech Stack & Trade-offs
 
-The default feed requests 20 items then 16, preserving repository order and
-first-seen IDs. IntersectionObserver and the accessible Load more button share
-one request guard. Initial skeleton, empty/error/retry, continuation error and
-end states are distinct; continuation failure leaves loaded articles usable.
-At most one active request per cursor is allowed; cancelled attempts may restart
-and only accepted results enter the cache. Cursor cycles stop automatic loading.
+| Tool | Why it fits this assessment | Concrete trade-off |
+| --- | --- | --- |
+| Next.js App Router + React | Required routing, server/client composition and URL navigation | More lifecycle complexity than a client-only SPA; interactive feed stays client-side |
+| TypeScript strict mode | Checked domain/service contracts and adapter substitution | Extra types and runtime boundary validation |
+| Tailwind CSS | Semantic tokens and responsive, accessible primitives | Verbose classes; primitives centralize repeated styles/behavior |
+| TanStack Query | Infinite pages, request lifecycle and optimistic reconciliation | Explicit race/rollback handling; no blanket mutation invalidation |
+| Zustand | Small session store and atomic price selectors | Separate ownership required; no duplicated Query/URL state |
+| Vitest + React Testing Library | Deterministic behavior tests, fake time and render instrumentation | jsdom cannot prove layout/browser behavior; Chrome checks supplement it |
+| Husky | Production build gate before every push | Adds push time; local hooks do not replace CI/manual gates |
 
-ProductCard visibly includes ID, title, brand, image, price, currency, category
-and stock label. USD prices are integer cents: 6800 displays $68.00 USD. Stock
-badges communicate meaning through text as well as color. Images load lazily,
-failed images/videos have accessible fallbacks, and video has native controls
-without autoplay. Next Image uses unoptimized mode for remote seed fixtures.
+## Architecture & Scalability
 
-Like and Save immediately patch only matching cached action fields. Repeated
-activation of the same item/action is disabled and synchronously guarded; the
-other action/items remain usable. Success reconciles authoritative counts;
-failure rolls back only captured action fields and exposes inline Retry.
-Cancelled reads retain existing cache patches, and revision guards reject stale
-responses even when a transport ignores cancellation. New reads wait for pending
-actions; cancelled active initial reads resume at final unlock. No automatic
-mutation retry or blanket per-mutation invalidation is used.
+```mermaid
+flowchart TD
+  App["src/app/<br/>routes, providers, composition"]
+  Explore["src/features/explore/<br/>feed, interactions, live prices"]
+  Search["src/features/search/<br/>drafts, filters, URL sync"]
+  UI["src/shared/ui/<br/>tokens and accessible primitives"]
+  Data["src/data/<br/>domain types and service contracts"]
+  Mock["src/data/mock/<br/>repository and event-stream adapters"]
 
-A successful focused Retry moves focus to the feed container. A focused Load more
-that reaches the end moves focus to the terminal status. Controls have semantic
-labels, visible focus, stable entity-based test IDs, pointer/disabled cursors and
-actual disabled behavior.
+  App --> Explore
+  App --> Search
+  App -->|selects adapters| Mock
+  Explore --> UI
+  Search --> UI
+  Explore -->|ExploreRepository / PriceStreamClient| Data
+  Search -->|public category types| Data
+  Mock -->|implements| Data
+```
 
-## Search, categories and shareable URLs
+App composes features through public exports. Shared UI imports no app/feature code; data imports no React/routing. UI consumes contracts, never seeds or transport internals.
 
-Search matches case-insensitive substrings in captions, creator names and linked
-product titles, ignoring surrounding whitespace. Five categories combine with
-search at content level: one linked product may match text and another category.
-All linked products remain visible. All clears category; Clear search retains it.
-Filtered emptiness offers one-click Clear filters and focuses the search input
-using `focus({ preventScroll: true })`.
+[`ExploreRepository`](src/data/contracts/explore-repository.ts) defines paginated search/filter retrieval, `AbortSignal` and authoritative mutations. [`PriceStreamClient`](src/data/contracts/price-stream-client.ts) defines subscriptions, connect/retry/disposal. Implement HTTP/WebSocket adapters preserving these contracts and cancellation/error/lifecycle semantics, then select them in [`explore-client.tsx`](src/app/explore-client.tsx); UI components stay unchanged.
 
-The local input draft requests `router.replace` after 300 ms without edits; URL
-acceptance and feed fetching follow separately. Category/clear/history actions
-have no typing delay. URL q/category are canonical, initialized before the first
-feed request. Replacements preserve unrelated parameters and fragments and pass
-scroll:false. They replace history rather than creating an entry per edit; Back
-and Forward restore existing entries, including an entry with identical criteria.
-Every popstate restores the input draft immediately and cancels pending typing.
-Own navigation acknowledgements preserve newer edits and pending category drafts.
-Empty/invalid categories become All; owned duplicates use their first value and
-are canonicalized without looping.
+AI Shopping Chat, Product Detail, Creator Profile, Live Shopping and Seller Dashboard can plug in as sibling features and app-composed routes, reusing shared primitives/domain contracts without importing Explore internals. They remain outside scope.
 
-A criteria-entry token gates Query observation until exact-key cancellation and
-immutable trimming to page zero finish. Returning to a cached filter intentionally
-starts at its first page, preserving retained entity references and optimistic
-fields. This avoids cached continuation flashes even on rapid A to B to A navigation;
-ordinary query garbage-collection timing is not a correctness boundary. Existing
-abort/revision checks reject ignored-cancellation responses, and the session
-coordinator survives filter changes. No duplicate criteria/entity store or new
-memoized card boundary was added.
+[`PROJECT_MAP.md`](PROJECT_MAP.md) lists all implemented and planned paths. [`AGENTS.md`](AGENTS.md) and the [constitution](.specify/memory/constitution.md) govern architecture and quality. Canonical feature specs/plans/tasks live in [`specs/`](specs/); detailed decisions and evidence live in [`docs/`](docs/README.md).
 
-[Feature 03 validation](specs/003-search-and-url-sync/quickstart.md) records timing,
-navigation, mutation and browser evidence. Production Chrome checks at 320px and
-1280px verified direct links/reload, real Back/Forward, equal-criteria history,
-rapid edits/clear, visible keyboard focus and 44px controls without horizontal
-overflow. Clear filters and category changes preserved scrollY=160; reset focus
-received preventScroll:true. No uncaught runtime exceptions occurred. The CDP
-smoke checks supplement committed Vitest/RTL fixtures; no Playwright suite is claimed.
+## State Management Strategy
 
-## Mock services and reproducible failures
+| State | Owner and rules |
+| --- | --- |
+| **Server state** | TanStack Query: infinite pages, products/creators, filtered results, requests/errors and optimistic patches. Keys include search/category. |
+| **Shareable client criteria** | URL `q`/`category`: canonical filters, direct links and Back/Forward. Typing commits after 300ms; never duplicated in Zustand. |
+| **Real-time/shared client state** | Session-scoped Zustand: normalized live entries and status. Prices select one product; header selects status. No extra UI store needed. |
+| **Local component state** | Input drafts, media failure, focus/error presentation and each price cue/timer. |
 
-The deterministic dataset has 36 posts, 30 products, 8 creators, five categories
-and three stock statuses. Records/references are frozen and internally consistent;
-posts resolve creators and linked products. Images use Unsplash/Picsum/Pravatar;
-video uses MDN's sample. Media availability requires network access; tests use
-controlled events and never depend on external media loading.
+Like/Save cancel conflicting reads, patch immutably, reconcile authoritative results and roll back affected fields only. One pending operation per content/action prevents repeated-toggle races; independent actions remain usable. The coordinator holds locks/revisions, not entities. Reads can briefly wait for pending mutations.
 
-Pages are ordered by publication descending then ID ascending. Opaque cursors
-bind normalized query/category; null means completion. The repository supports
-caption/creator/product search and combined categories, while their URL/UI
-integration is implemented through the Search public boundary. Prices are safe integer USD cents; timestamps are
-canonical UTC ISO strings with millisecond precision. Supported media is image/video.
+Criteria changes reset pagination, including cached revisits. Abort propagation, query keys and revision guards reject obsolete responses even when cancellation is ignored. URL edits replace history without forced scrolling; Back/Forward cancels pending drafts.
 
-Only composition and tests import concrete mock factories. For example:
+## Mock Data & Reproducible Failures
+
+Frozen seeds contain **36 posts / 30 products / 8 creators**, five categories and three stock states. Pagination requests 20 then 16, preserves publication/ID ordering, deduplicates content IDs and exposes an end state. Criteria-bound cursors prevent mixed pages. ProductCard shows every required field.
+
+Prices use integer **USD cents** (`6800` → `$68.00 USD`); timestamps use UTC ISO milliseconds. Search matches captions, creator names and product titles, combined with category while retaining all linked products.
+
+Factories and controls are available to composition/tests through [`src/data/mock/`](src/data/mock/index.ts):
+
+| Control | Reproducible scenario |
+| --- | --- |
+| `setLatency` / `setLatencySequence` | Delayed and out-of-order reads |
+| `failNext` / `failOnCall` | Feed errors and Like/Save rollback, optionally scoped to a content ID |
+| `simulateDisconnect` / `setConnectionOutcomes` | A dropped stream, retry recovery or exhaustion; use explicit outcomes because the mock defaults to success after the supplied sequence |
+| `emitPrice` | Deterministic product/value/timestamp delivery while connected |
+| `reset` / `dispose` | Restore mock state or terminally release owned resources |
+
+Failure fixtures need no production debug panel. See [service contracts](specs/001-data-layer-and-mock-api/contracts/data-services.md) and [validation scenarios](specs/004-realtime-price-stream/quickstart.md).
+
+## Real-Time Prices & Render Isolation
+
+One mock event-emitter producer updates a product every **2 seconds**. Explore owns one price and one status registration. States are `connected`/`reconnecting`/`disconnected`; retry delays are **1/2/4 seconds** (elapsed 1/3/7). Three failures stop recovery until manual Retry; last prices remain visible.
+
+The [price store](src/features/explore/price-store.ts) normalizes read state by product ID; actions are omitted here:
 
 ```ts
-import { createMockExploreRepository } from "@/data/mock";
-
-const source = createMockExploreRepository({ latencyMs: 300 });
-source.controls.failNext({ operation: "like", contentId: "content-001" });
-source.controls.failOnCall({ operation: "feed", call: 2 });
-source.controls.setLatencySequence([500, 100]);
-// Inject source.repository at composition; always dispose the owned session.
-source.dispose();
+type LivePriceEntry = {
+  price: number;          // integer USD cents
+  previousPrice?: number;
+  updatedAt: number;      // epoch milliseconds parsed from event timestamp
+};
+type PriceSnapshot = {
+  prices: Readonly<Record<string, LivePriceEntry | undefined>>;
+  connectionStatus: "connected" | "reconnecting" | "disconnected";
+};
 ```
 
-Mutation failures occur before backend commit. Controls support feed/like/save,
-optional mutation content ID, setLatency, FIFO latency sequences, next/nth failure,
-reset and disposal. Invocation-time snapshots make stale-response tests meaningful.
-Mutation queues serialize per ID/action; successful independent actions survive
-failures. Reset restores seeds and rewinds configured plans; disposal is terminal.
-See [service contracts](specs/001-data-layer-and-mock-api/contracts/data-services.md).
-The shipped UI has no implementation/debug control panel; committed test fixtures
-reproduce all failure states without manual app configuration.
+`ProductPrice` calls `useProductLivePrice(productId)` to select one immutable entry; the header selects status. Updates replace only the changed entry; equal timestamps use first-accepted-wins. Invalid/duplicate/older events preserve the root with **zero store notifications**. Newer equal-price events advance freshness. Accepted root updates may notify raw listeners; selector equality enforces **zero unrelated component re-renders**.
 
-## Price stream and render isolation
+Events never rewrite Query data or render cards/lists. Seed/Query prices remain fallbacks. Changes show a reserved-space text/arrow cue for one second; unchanged-price events preserve its original expiry without clearing/restarting it. Feedback requires neither motion nor color recognition.
 
-The data adapter supplies periodic PriceUpdate events and connected/disconnected/
-reconnecting states. One producer serves listeners; default updates rotate products
-every 2000ms with deterministic prices/timestamps. Reconnect waits 1/2/4 seconds
-(at elapsed 1/3/7), exhausts after three failures and requires explicit retry.
-Dispose clears listeners/timers; reset retains registrations but disconnects.
-Factories/imports start no streams. Bundle controls support simulateDisconnect,
-setConnectionOutcomes and emitPrice for deterministic tests.
+Cleanup guards obsolete callbacks, unsubscribes and reversibly disconnects; the app owns terminal disposal. Unmount clears producer/reconnect/feedback timers. Strict Mode leaves one active stream; criteria/pagination/card changes never restart it. Fresh sessions reset state; reconnects retain prices/ordering.
 
-Explore starts one shared stream with one price and one status registration.
-ProductPrice selects only its product entry from a fresh session-scoped vanilla
-Zustand store; only the header observes connection status. Seed/Query prices remain
-fallbacks until a live value arrives. ISO timestamps become numeric ordering keys;
-first accepted event at a timestamp wins. Invalid/duplicate/older events preserve
-the exact root and notify nobody. Newer equal-price events advance freshness.
+[Concrete render/reference evidence](docs/performance/price-render-isolation.md) instruments real boundaries under development Strict Mode:
 
-Provider cleanup guards callbacks, unsubscribes and disconnects; app disposal
-terminally releases owned services. Criteria/pagination/card changes do not restart
-the stream. Reconnects retain prices and ordering; fresh sessions start empty.
-The header announces status and exposes Retry, disabled unless disconnected.
-There is no UI retry loop competing with the adapter's bounded backoff.
+| Boundary | Price A event | Cue expiry | Status change |
+| --- | ---: | ---: | ---: |
+| Matching A price displays | 3 | 2 | 0 |
+| Unrelated price displays, every ProductCard/FeedItem and FeedList | **0** | **0** | **0** |
+| Header status | 0 | 0 | 2 |
 
-Direction feedback reserves space and uses text/arrows without motion animation.
-It expires after one second of receipt time. An unchanged-price event arriving
-while a cue is active preserves its original expiry without clearing/restarting
-it. Price events never rewrite Query data. [Measured isolation evidence](docs/performance/price-render-isolation.md)
-records zero unrelated price/card/item/list renders, unchanged cache/entry references,
-and zero extra feed reads. Development Strict Mode matching-price deltas are 3
-for an event and 2 for cue expiry; status-only changes render only the status boundary.
-Context useMemo preserves stable handles; existing FeedItem memo protects Query
-projection identity. No blanket memoization or new dependency was needed.
+Tests also prove unchanged Query/entry references, **zero extra reads**, and a working parent-render positive control. Counts describe development function renders, not production commits or timing benchmarks.
 
-## Verification, evidence and limitations
+### Optimizations with a specific purpose
 
-On 2026-12-07, typecheck, lint, all **176 tests across 29 files**, and production
-build passed. Source checks found zero explicit any types or suppression comments;
-every source component is below 200 physical lines. The host emits an existing TLS
-environment warning during builds; the project does not configure that variable.
+| Technique | Concrete boundary or cost |
+| --- | --- |
+| `React.memo` on FeedItem | Stable entity/product props skip unrelated articles during optimistic cache patches |
+| `useMemo` | Stabilizes feed-key subscriptions, unaffected row/product projections and price-context handles |
+| `useCallback` | Stable action, observer and history/draft callbacks avoid subscription churn |
+| Lazy media | Images load lazily with reserved dimensions/fallbacks; video uses `preload="none"`. Next Image is unoptimized for remote fixtures. |
+| Cancellation/guards | Abort obsolete reads, reject late results, prevent duplicate pages and retain content on continuation errors |
 
-Coverage includes both actions' optimism/success/inverse/rollback, authoritative
-count reconciliation, repeated/concurrent toggles, zero counts, setup/unmount
-cleanup, evicted caches, stale reads and cancelled-read liveness. Feed tests cover
-20+16 traversal, overlap/duplicate-only/terminal pages, cursor cycles, observer/manual
-triggers, empty/error/retry, focus handoff and criteria races. Primitive/ProductCard
-checks cover fields, labels, stock, price formatting, media fallback and disabled
-behavior. Search suites additionally cover all matching fields/categories, combined
-filters, separate debounce/URL acceptance, first-page cache revisits, late initial
-and continuation responses, pending optimistic mutations, draft/history races,
-normalization, empty/error recovery, focus and disposal. Existing deterministic
-data/stream suites remain enabled. Live-price suites cover ordering/no-op notifications,
-matching/repeated/hidden products, real component render counts, unchanged references,
-feedback preservation/expiry, recovery/exhaustion/retry, provider independence,
-session reset, listener/timer cleanup and stale-callback guards under Strict Mode.
+No blanket card/primitive memoization; linear scans suit 36 posts. See [interaction](docs/performance/explore-reference-stability.md) and [data-reference](docs/performance/data-reference-stability.md) evidence.
 
-[Explore render evidence](docs/performance/explore-reference-stability.md) records
-an affected-article delta of 8 under Strict Mode and zero for all 35 unrelated
-articles across optimism/success/rollback, plus unchanged item/page/product/creator
-references. FeedItem memoization and stable projections/subscription callbacks
-serve measured identity boundaries; primitives/cards have no blanket memoization.
-[Data reference evidence](docs/performance/data-reference-stability.md) covers the
-underlying services. Linear scans and no virtualization suit this 36-post catalog.
-Reads briefly waiting for pending actions are a documented correctness trade-off.
+## Testing & Verification
 
-Production Chrome checks at 320px and 1280px verified one/two columns, no horizontal
-overflow, 44px button targets, keyboard actions/retries, focus handoff, readable
-stock labels and a visible focus ring. Codex visually inspected viewport screenshots;
-there were zero uncaught runtime exceptions. Temporary CDP boundary injections
-exercised browser failures; the committed Vitest/RTL fixtures provide reproducible
-coverage. No Playwright suite, screen-reader audit or clean-clone validation was run.
+**176 automated tests across 29 files** cover:
 
-Feature 04 production Chrome checks additionally verified live price changes without
-card displacement, 16px reserved cue space, no horizontal overflow, reduced-motion
-behavior, and keyboard reconnect after exhaustion with a 2px focus ring and 44px
-minimum button heights. A browser-only response injection supplied failure outcomes;
-no production debug controls were added. There were zero uncaught runtime exceptions.
+| Area | Behavior verified |
+| --- | --- |
+| Data layer | Seed/reference integrity, filtering/order/cursors, aborts, deterministic failures, authoritative mutations and stream controls |
+| Feed | 20+16 pagination, overlap/deduplication, cursor cycles, observer/manual guards, skeleton/empty/error/retry/end states and retained content |
+| Like/Save | Immediate state/count changes, success/reconciliation, failure rollback, repeated/concurrent actions and stale-read/cache races |
+| Search/URL | 300ms debounce, all matching fields/categories, combined filters, empty recovery, direct links/history, draft/navigation races and ignored-cancellation responses |
+| Live prices | Matching/repeated/hidden products, zero unrelated renders, reference stability, cue preservation/expiry, recovery/exhaustion/retry, provider independence and listener/timer/stale-callback cleanup |
+| Accessibility | Labels, ARIA/toggle state, test IDs, real disabled behavior/cursors, media alternatives and retry/end/reset focus handoff |
 
-Production networking, durable persistence, authentication, checkout, profiles and
-future shopping features remain outside this assessment. All four core feature
-milestones are implemented. No coverage percentage or
-independent human review is claimed. Husky's pre-push build and the manual
-pre-commit gates apply; see [Git workflow](docs/git-workflow.md).
+Fake timers and controlled promises/events exercise timing-sensitive behavior. Run the core performance proof directly:
 
-## AI usage
+```sh
+npm test -- tests/integration/price-render-isolation.test.tsx --reporter=verbose
+npm test -- tests/integration/price-lifecycle.test.tsx tests/unit/explore/price-feedback.test.tsx
+```
 
-OpenAI Codex used terminal/file tools and Spec Kit to draft/review artifacts and
-implement services, UI, tests and documentation. Earlier planning included delegated
-repository/official-document research; this implementation used no delegated agents.
-Tests were written and observed failing before the corresponding behavior was added.
-Automated checks, browser interaction checks and screenshot inspection were performed
-by Codex; no independent human code review or human visual verification is claimed.
+The recorded feature baseline passed on **2026-12-07** for application tree `4194011`: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`. Source files stay below 200 physical lines, with no explicit `any` or `eslint-disable`. [Commit gates](docs/git-workflow.md) require diff review/typecheck/lint/tests; Husky builds before push.
+
+**Verification:** typecheck, lint and production build passed during documentation preparation. Earlier uncapped test runs encountered 3 and 4 integration timing failures; a two-worker run passed. Vitest now configures `maxWorkers: 2`, and plain `npm test` passed **176/176 tests, 29/29 files** in 30.20 seconds. No application code, test assertions or timeouts changed.
+
+Recorded Chrome/CDP checks at **320px/1280px** verified no overflow/price-induced layout shifts, 44px buttons, reduced motion, keyboard focus and reconnect, with zero uncaught exceptions. Temporary browser-only failure injection added no shipped debug controls.
+
+## Demo & Screenshots
+
+Submission media slots are intentionally pending; browser-check evidence is linked above.
+
+| Asset | Placeholder |
+| --- | --- |
+| Desktop screenshot | _Add the Explore feed with linked products and live status._ |
+| Mobile screenshot | _Add the 320px layout showing price feedback and accessible controls._ |
+| Short demo GIF/video | _Show search/filter, optimistic Like/Save and disconnect → retry → recovery._ |
+
+## Known Limitations & Next Improvements
+
+- **Mock transport:** add HTTP/WebSocket adapters with authentication, error mapping and observability. Checkout, persistence and future commerce features remain outside scope.
+- **Test concurrency:** Vitest defaults to two workers to reduce timing contention. Keep fixtures deterministic and profile CI capacity before increasing concurrency.
+- **Virtualization:** profile larger datasets, then preserve IDs, keyboard/focus and atomic prices when adding a virtualizer.
+- **Playwright E2E:** no committed suite; add navigation/retry/mobile/lifecycle fixtures beyond the recorded Chrome checks.
+- **PWA/offline:** define freshness/reconnection rules before adding a service worker; never label stale prices live.
+- **Media/audits:** configure production CDN/image optimization. No screen-reader audit, timing benchmark, clean-clone validation or coverage percentage is claimed.
+
+## AI Usage & Engineering Ownership
+
+**Codex + Spec Kit** assisted scaffolding, spec-to-plan/task decomposition, implementation, tests and documentation. Codex sessions inspected decisions, diffs, render boundaries and edge cases against [`AGENTS.md`](AGENTS.md) (the actual filename) and the [constitution](.specify/memory/constitution.md): files below 200 lines, strict types, test IDs, accessibility and state ownership.
+
+Recorded verification was agent-run: automated checks, browser interactions and screenshot inspection. Independent manual human review has not been recorded and remains the maintainer's responsibility before submission. Specs, tests and measurements make generated work traceable; no unperformed review/verification is implied.
