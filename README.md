@@ -1,10 +1,10 @@
 # Ino Explore
 
 A Next.js App Router frontend for discovering creator content and linked products.
-Features 01-03 are implemented: deterministic data services, accessible primitives,
+Features 01-04 are implemented: deterministic data services, accessible primitives,
 paginated Explore/product cards, optimistic Like/Save, and debounced search with
-category filtering and URL history synchronization. Application live-price
-integration remains a later milestone.
+category filtering and URL history synchronization, plus isolated live prices,
+connection status, bounded recovery and manual retry.
 
 ## Setup and commands
 
@@ -37,6 +37,7 @@ npm run test -- tests/integration/explore-interactions.test.tsx tests/integratio
 npm run test -- tests/unit/data
 npm run test -- tests/unit/search tests/integration/search-and-url-sync.test.tsx
 npm run test -- tests/integration/search-navigation.test.tsx tests/integration/search-races.test.tsx tests/integration/explore-criteria.test.tsx
+npm run test -- tests/integration/realtime-prices.test.tsx tests/integration/price-render-isolation.test.tsx tests/integration/price-lifecycle.test.tsx
 ```
 
 ## Architecture and state ownership
@@ -46,19 +47,19 @@ npm run test -- tests/integration/search-navigation.test.tsx tests/integration/s
 uses Tailwind v4 and shared CSS-variable tokens. The app owns adapter lifecycle;
 Explore consumes public repository contracts; shared UI imports no feature/app
 code and data imports no React/routing code. Replace the repository at composition
-without changing UI. No runtime dependencies were added for features 02-03.
+without changing UI. No runtime dependencies were added for features 02-04.
 
 | State | Owner and boundary |
 | --- | --- |
 | Server results, pages, products, creators and optimistic patches | TanStack Query; one stable QueryClient per provider |
 | Committed search/category | URL q/category; initial links, reload and browser history determine criteria and Query keys |
 | Shared transient UI | Zustand when needed; no duplicate Query/URL state or new UI store in this feature |
-| Local state | Search draft, debounce/navigation metadata, media fallback, action errors and focus intent |
-| Live prices and connection | Future dedicated normalized Zustand store; currently only the data adapter exists |
+| Local state | Search draft, debounce/navigation metadata, media fallback, action errors, focus intent and price cue/expiry |
+| Live prices and connection | Session-scoped normalized Zustand store; ProductPrice selects one product entry, header selects only status |
 
 A session coordinator holds synchronization metadata (action locks, revisions,
 abortable waiters), not server entities/counts. Busy subscriptions observe only
-one content/action key. App effects create/dispose fresh repository/coordinator
+one content/action key. App effects create/dispose fresh repository/coordinator/stream/store
 sessions, with a readiness boundary safe under Strict Mode replay.
 
 ## Feed, products and interactions
@@ -163,7 +164,7 @@ See [service contracts](specs/001-data-layer-and-mock-api/contracts/data-service
 The shipped UI has no implementation/debug control panel; committed test fixtures
 reproduce all failure states without manual app configuration.
 
-## Price stream boundary and deferred work
+## Price stream and render isolation
 
 The data adapter supplies periodic PriceUpdate events and connected/disconnected/
 reconnecting states. One producer serves listeners; default updates rotate products
@@ -173,16 +174,32 @@ Dispose clears listeners/timers; reset retains registrations but disconnects.
 Factories/imports start no streams. Bundle controls support simulateDisconnect,
 setConnectionOutcomes and emitPrice for deterministic tests.
 
-The app currently starts no price stream. ProductPrice is a separate small child
-with product ID and fallback cents/currency. A later feature must subscribe there
-to the product's atomic Zustand entry, retain last prices on disconnect, reject
-non-newer timestamps, and keep status subscribers separate. Events must not rewrite
-Query data or render feeds/cards. Adapter tests do not establish that future live
-render isolation; live formatting/lifecycle/selector tests remain outstanding.
+Explore starts one shared stream with one price and one status registration.
+ProductPrice selects only its product entry from a fresh session-scoped vanilla
+Zustand store; only the header observes connection status. Seed/Query prices remain
+fallbacks until a live value arrives. ISO timestamps become numeric ordering keys;
+first accepted event at a timestamp wins. Invalid/duplicate/older events preserve
+the exact root and notify nobody. Newer equal-price events advance freshness.
+
+Provider cleanup guards callbacks, unsubscribes and disconnects; app disposal
+terminally releases owned services. Criteria/pagination/card changes do not restart
+the stream. Reconnects retain prices and ordering; fresh sessions start empty.
+The header announces status and exposes Retry, disabled unless disconnected.
+There is no UI retry loop competing with the adapter's bounded backoff.
+
+Direction feedback reserves space and uses text/arrows without motion animation.
+It expires after one second of receipt time. An unchanged-price event arriving
+while a cue is active preserves its original expiry without clearing/restarting
+it. Price events never rewrite Query data. [Measured isolation evidence](docs/performance/price-render-isolation.md)
+records zero unrelated price/card/item/list renders, unchanged cache/entry references,
+and zero extra feed reads. Development Strict Mode matching-price deltas are 3
+for an event and 2 for cue expiry; status-only changes render only the status boundary.
+Context useMemo preserves stable handles; existing FeedItem memo protects Query
+projection identity. No blanket memoization or new dependency was needed.
 
 ## Verification, evidence and limitations
 
-On 2026-12-07, typecheck, lint, all **148 tests across 22 files**, and production
+On 2026-12-07, typecheck, lint, all **176 tests across 29 files**, and production
 build passed. Source checks found zero explicit any types or suppression comments;
 every source component is below 200 physical lines. The host emits an existing TLS
 environment warning during builds; the project does not configure that variable.
@@ -197,7 +214,10 @@ behavior. Search suites additionally cover all matching fields/categories, combi
 filters, separate debounce/URL acceptance, first-page cache revisits, late initial
 and continuation responses, pending optimistic mutations, draft/history races,
 normalization, empty/error recovery, focus and disposal. Existing deterministic
-data/stream suites remain enabled.
+data/stream suites remain enabled. Live-price suites cover ordering/no-op notifications,
+matching/repeated/hidden products, real component render counts, unchanged references,
+feedback preservation/expiry, recovery/exhaustion/retry, provider independence,
+session reset, listener/timer cleanup and stale-callback guards under Strict Mode.
 
 [Explore render evidence](docs/performance/explore-reference-stability.md) records
 an affected-article delta of 8 under Strict Mode and zero for all 35 unrelated
@@ -215,9 +235,15 @@ there were zero uncaught runtime exceptions. Temporary CDP boundary injections
 exercised browser failures; the committed Vitest/RTL fixtures provide reproducible
 coverage. No Playwright suite, screen-reader audit or clean-clone validation was run.
 
-Application live prices, durable persistence,
-authentication, checkout, profiles and future shopping features are not implemented.
-Keep those requirements in their later milestones; feature 03 search requirements are complete. No coverage percentage or
+Feature 04 production Chrome checks additionally verified live price changes without
+card displacement, 16px reserved cue space, no horizontal overflow, reduced-motion
+behavior, and keyboard reconnect after exhaustion with a 2px focus ring and 44px
+minimum button heights. A browser-only response injection supplied failure outcomes;
+no production debug controls were added. There were zero uncaught runtime exceptions.
+
+Production networking, durable persistence, authentication, checkout, profiles and
+future shopping features remain outside this assessment. All four core feature
+milestones are implemented. No coverage percentage or
 independent human review is claimed. Husky's pre-push build and the manual
 pre-commit gates apply; see [Git workflow](docs/git-workflow.md).
 

@@ -1,0 +1,34 @@
+import { expect, it } from "vitest";
+import { createPriceStore } from "@/features/explore/price-store";
+import { bindPriceStream } from "@/features/explore/price-stream-binding";
+import { priceEvent, priceStreamDriver } from "../../helpers/price-stream-driver";
+
+it("registers before synchronous connect, releases idempotently and rejects stale callbacks", () => {
+  const driver = priceStreamDriver();
+  const store = createPriceStore();
+  const binding = bindPriceStream(driver.client, store);
+  expect(driver.listenerCount()).toBe(2);
+  expect(store.getState().connectionStatus).toBe("connected");
+  driver.emit(priceEvent());
+  expect(store.getState().prices.a?.price).toBe(1200);
+  binding.retry();
+  expect(driver.client.retry).not.toHaveBeenCalled();
+  driver.setStatus("disconnected");
+  binding.retry();
+  binding.retry();
+  expect(driver.client.retry).toHaveBeenCalledOnce();
+  binding.release();
+  binding.release();
+  expect(driver.listenerCount()).toBe(0);
+  expect(driver.client.disconnect).toHaveBeenCalledOnce();
+  expect(driver.client.dispose).not.toHaveBeenCalled();
+  const released = store.getState();
+  driver.capturedPrices[0](priceEvent("a", 9999, 2));
+  driver.capturedStatuses[0]("reconnecting");
+  binding.retry();
+  expect(store.getState()).toBe(released);
+  expect(driver.client.retry).toHaveBeenCalledOnce();
+  const replay = bindPriceStream(driver.client, store);
+  expect(driver.listenerCount()).toBe(2);
+  replay.release();
+});
