@@ -25,6 +25,22 @@ Open [localhost:3000](http://localhost:3000). **No manual `.env` setup, credenti
 | `npm run typecheck` | Strict TypeScript checks without emitting files |
 | `npm run lint` | ESLint with zero permitted warnings |
 | `npm test` | Run all Vitest tests once, with two workers by default |
+| `npx playwright install chromium` | Install the browser for the optional E2E suite |
+| `npm run test:e2e` | Run desktop and mobile Chromium journeys; starts Next automatically |
+| `npm run test:e2e:ui` | Open Playwright's interactive test runner |
+
+Optional browser tests after installation:
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+On Linux CI, use `npx playwright install --with-deps chromium`. Playwright starts
+`npm run dev` at `http://127.0.0.1:3000`; a local server there is reused outside CI.
+Stop stale servers first. If browser downloads are unavailable and Google Chrome
+is already installed, PowerShell can use `$env:PLAYWRIGHT_CHANNEL = 'chrome'`
+before `npm run test:e2e`; omit the variable to use bundled Chromium.
 
 Stop the development server before production build/start. Run build and standalone typecheck sequentially: Next regenerates types that TypeScript includes.
 
@@ -149,6 +165,51 @@ No blanket card/primitive memoization; linear scans suit 36 posts. See [interact
 
 ## Testing & Verification
 
+### Testing Strategy: browser acceptance
+
+The optional [Playwright suite](e2e/explore.spec.ts) runs six journeys in each
+Chromium project: desktop **1280x800** and mobile **390x844**, with touch/mobile
+emulation in the latter. It verifies 20+16 pagination without duplicate IDs,
+ProductCard details, optimistic Like/Save count/style changes while requests
+remain pending, combined search/category URLs surviving reload, centered empty
+results and reset, changing live currency values with retained feed DOM nodes,
+dark-mode reload persistence and horizontal overflow before/after pagination.
+
+Each fresh browser context captures all console errors and uncaught page errors,
+including hydration failures, and fails on them. Local image responses replace
+third-party fixture CDN downloads; the real app repository, search, mutation and
+price-stream implementations still run. CDN availability and video playback
+are outside these journeys. Browser clocks flush Query notifications before the
+300ms mutation response, and advance price timers without fixed sleeps.
+The existing Vitest suite remains the deterministic proof of rollback, races,
+reconnect cleanup and render isolation; retained browser nodes alone do not
+measure React renders. `vitest.config.ts` explicitly excludes `e2e/**`.
+
+Run `npm run test:e2e:ui` to inspect journeys. Failed tests retain traces and
+screenshots under `test-results/`; the HTML report is in `playwright-report/`
+(`npx playwright show-report`). Both directories are ignored by Git and ESLint.
+Configuration follows the installed Next.js Playwright guide and
+[Playwright configuration](https://playwright.dev/docs/test-configuration).
+
+E2E delivery verification on **2026-12-07**, branch `test/playwright-e2e`:
+
+| Command | Actual outcome |
+| --- | --- |
+| `npm run typecheck` | Passed |
+| `npm run lint` | Passed, zero warnings |
+| `npm test` | Passed, 188 tests / 32 files |
+| `npm run build` | Passed |
+| `npm run test:e2e` with `PLAYWRIGHT_CHANNEL=chrome` | Passed, 12 tests in 22.4s; zero console/page errors |
+
+`npx playwright install chromium` failed with regional HTTP 403; the run used
+installed Google Chrome through the documented channel override. Bundled
+Chromium was not executed here. Initial test development exposed a stale reused
+dev server, an incorrect expected search count and clock scheduling assumptions;
+these were resolved before the passing run. Next's existing development LCP
+warnings remain informational. No source application behavior was changed.
+
+### Unit and integration coverage
+
 **188 automated tests across 32 files** cover:
 
 | Area | Behavior verified |
@@ -203,7 +264,7 @@ UI polish captures and preserved originals are in [screen-shots/](screen-shots/R
 - **Mock transport:** add HTTP/WebSocket adapters with authentication, error mapping and observability. Checkout, persistence and future commerce features remain outside scope.
 - **Test concurrency:** Vitest defaults to two workers to reduce timing contention. Keep fixtures deterministic and profile CI capacity before increasing concurrency.
 - **Virtualization:** profile larger datasets, then preserve IDs, keyboard/focus and atomic prices when adding a virtualizer.
-- **Playwright E2E:** no committed suite; add navigation/retry/mobile/lifecycle fixtures beyond the recorded Chrome checks.
+- **Playwright E2E:** Chromium desktop/mobile journeys are included; cross-browser coverage, video playback and browser-level failure injection remain future extensions. Vitest covers deterministic failure/lifecycle cases.
 - **PWA/offline:** define freshness/reconnection rules before adding a service worker; never label stale prices live.
 - **Media/audits:** configure production CDN/image optimization. No screen-reader audit, timing benchmark, clean-clone validation or coverage percentage is claimed.
 
@@ -212,3 +273,7 @@ UI polish captures and preserved originals are in [screen-shots/](screen-shots/R
 **Codex + Spec Kit** assisted scaffolding, spec-to-plan/task decomposition, implementation, tests and documentation. Codex sessions inspected decisions, diffs, render boundaries and edge cases against [`AGENTS.md`](AGENTS.md) (the actual filename) and the [constitution](.specify/memory/constitution.md): files below 200 lines, strict types, test IDs, accessibility and state ownership.
 
 Recorded verification was agent-run: automated checks, browser interactions and screenshot inspection. Independent manual human review has not been recorded and remains the maintainer's responsibility before submission. Specs, tests and measurements make generated work traceable; no unperformed review/verification is implied.
+
+Codex also prepared the Playwright configuration, browser fixtures/journeys,
+Spec Kit acceptance extension and E2E documentation. No human browser review
+or commit is implied by these additions.

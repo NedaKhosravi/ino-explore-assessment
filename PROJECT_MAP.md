@@ -14,6 +14,7 @@
 |-- eslint.config.mjs          # Next.js rules, prohibited constructs, line cap
 |-- postcss.config.mjs         # Tailwind CSS v4 PostCSS plugin
 |-- vitest.config.ts           # React, jsdom, source alias, test setup
+|-- playwright.config.ts       # Managed Next server, desktop/mobile Chromium, failure artifacts
 |-- .gitignore                 # Dependencies, builds, local environment files
 |-- .gitattributes             # LF text and shell hook line endings
 |-- .husky/
@@ -74,6 +75,10 @@
 |       |-- contracts/live-prices.md # public composition and UI contracts
 |       |-- quickstart.md     # deterministic and browser validation scenarios
 |       `-- tasks.md          # Verified implementation tasks and acceptance gates
+|-- e2e/                      # Optional browser suite, isolated from Vitest
+|   |-- explore.spec.ts       # Six journeys on both desktop and mobile
+|   |-- fixtures.ts           # Automatic console/page-error guard and local image responses
+|   `-- helpers.ts            # Feed, URL and controlled-clock interaction assertions
 |-- src/
 |   |-- app/
 |   |   |-- layout.tsx        # Root HTML, metadata, provider composition
@@ -192,10 +197,9 @@
     |   |-- live-price-status.test.tsx # header status and retry accessibility
     |   |-- feed-cache.test.ts # Deduplication, patch isolation and references
     |   `-- interaction-coordinator.test.ts # Guard, revision and cleanup cases
-    |-- unit/data/            # Data unit suites
+    `-- unit/data/            # Data unit suites
     |   |-- seed.test.ts
     |   |-- explore-repository.test.ts
     |   |-- mutations.test.ts
     |   `-- price-stream.test.ts
-    `-- e2e/                  # Planned optional Playwright tests
 ```

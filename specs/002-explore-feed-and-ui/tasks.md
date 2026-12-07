@@ -186,3 +186,26 @@ Verified 2026-12-07: typecheck, lint, 188 tests across 32 files and production
 build passed. Source audit and diff whitespace checks passed. Production Chrome
 checks and both exact-size screenshots completed; see
 `docs/performance/dark-mode.md`. Changes remain unstaged and uncommitted.
+
+# Browser acceptance extension tasks
+
+- [x] E2E01: Configure Playwright, install dependency/browser, isolate Vitest,
+  ignore artifacts. Acceptance: both viewport projects discovered, strict checks
+  pass. Suggested commit: `test(e2e): configure isolated browser projects`.
+- [x] E2E02 (after E2E01): Implement modular browser journeys with shared console
+  and page-error enforcement. Acceptance: feed/pagination, pending Like/Save,
+  search/category/reload/reset, live prices, dark persistence and overflow pass
+  in both projects. Suggested commit: `test(e2e): cover Explore browser journeys`.
+- [x] E2E03 (after E2E02): Update README/map and run typecheck, lint, Vitest,
+  production build and E2E. Review all diffs and source constraints; report actual
+  results/status without staging or committing. Suggested commit:
+  `docs(e2e): document browser setup and verification`.
+
+Verified 2026-12-07 on test/playwright-e2e: typecheck, lint, Vitest (188/188,
+32 files), build and E2E (12/12, 22.4s) passed. Browser error guards recorded zero
+console/page errors; Next development LCP warnings remain informational. Bundled
+Chromium installation was blocked by regional HTTP 403, so E2E used installed
+Chrome through PLAYWRIGHT_CHANNEL=chrome; bundled Chromium was not executed.
+An initial run reused a stale dev server and failed HMR; restarting that server
+resolved it. Test development also corrected a search count and clock scheduling.
+Diff/source audits passed. Changes remain unstaged and uncommitted.

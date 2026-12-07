@@ -131,3 +131,14 @@ glass. Preserve keyboard focus, touch targets, test IDs, cache identity, and all
 price render isolation/lifecycle guarantees. Verify persistence, startup, toggles,
 cleanup and hydration with deterministic tests; capture 1440x900 and 375x812 dark
 screenshots. No commits are authorized for this extension.
+
+# Browser acceptance extension
+
+Verify the existing Explore experience in desktop Chromium (1280x800) and mobile
+Chromium (390x844): initial 20 posts and complete product details, pagination
+without duplicate IDs, optimistic Like/Save counts and active states, combined
+search/category URLs surviving reload, centered empty results and filter reset,
+live price changes without replacing feed nodes, persistent dark mode, and no
+horizontal overflow. Every journey must finish without browser console errors
+or uncaught page errors. Existing deterministic Vitest coverage remains required;
+browser coverage supplements rather than replaces race/rollback/render tests.

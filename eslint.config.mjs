@@ -33,8 +33,8 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/**/*.tsx"],
+    files: ["src/**/*.tsx", "e2e/**/*.ts"],
     rules: { "max-lines": ["error", { max: 199, skipBlankLines: false, skipComments: false }] },
   },
-  globalIgnores([".next/**", "out/**", "dist/**", "build/**", "coverage/**", "next-env.d.ts", ".husky/**", ".specify/**", ".agents/**"]),
+  globalIgnores([".next/**", "out/**", "dist/**", "build/**", "coverage/**", "playwright-report/**", "test-results/**", "next-env.d.ts", ".husky/**", ".specify/**", ".agents/**"]),
 ]);

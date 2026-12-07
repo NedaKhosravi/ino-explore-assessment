@@ -185,3 +185,17 @@ persistence, hydration and Strict Mode cleanup. Extend real-boundary render prob
 to prove theme toggles retain Query/store references and produce zero feed/card/
 price/status renders. Run all four delivery gates, contrast checks and production
 browser inspection before marking tasks complete.
+
+# Browser acceptance implementation extension
+
+Constitution reviewed: preserve all application state owners and architecture.
+Keep Playwright in root e2e/ with explicit Vitest exclusion; use the existing
+data-testid and semantic role contracts. Configure an automatically managed dev
+server, isolated browser contexts, two Chromium viewports and failure artifacts.
+Use a shared browser-error fixture and local image responses to remove external
+CDN availability from functional checks. No application services are substituted.
+Control browser time for pending optimistic mutations; assert disabled state,
+field counts and computed active styles before advancing the mock latency.
+Compare actual currency values for stream events and retain feed DOM handles to
+reject replacement/navigation. Existing Vitest tests prove render isolation.
+Document Chromium installation, commands, limitations and actual validation.
