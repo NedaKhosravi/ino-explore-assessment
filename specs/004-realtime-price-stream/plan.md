@@ -53,7 +53,7 @@ specs/004-realtime-price-stream/
   data-model.md
   contracts/live-prices.md
   quickstart.md
-  tasks.md                       # Future speckit-tasks output
+  tasks.md                       # Generated implementation tasks; all pending
 ```
 
 ### Source Code (repository root)

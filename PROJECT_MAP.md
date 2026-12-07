@@ -102,7 +102,8 @@
 |       |-- research.md       # Verified interfaces, alternatives and lifecycle traps
 |       |-- data-model.md     # Price ordering, validation and state transitions
 |       |-- contracts/live-prices.md # Planned public composition and UI contracts
-|       `-- quickstart.md     # Planned deterministic and browser validation scenarios
+|       |-- quickstart.md     # Planned deterministic and browser validation scenarios
+|       `-- tasks.md          # Ordered pending implementation tasks and acceptance gates
 |-- src/
 |   |-- app/
 |   |   |-- layout.tsx        # Root HTML, metadata, provider composition
